@@ -1676,10 +1676,11 @@
                 if (apptEmail && !apptEmail.value) apptEmail.value = user.email || '';
                 if (apptPhone && user.phone && !apptPhone.value) apptPhone.value = user.phone;
 
-                // Admin Panel Link in Dropdown
+                // Admin Panel Link in Dropdown (restricted strictly to confirmed admins)
                 const adminLink = document.getElementById('dropdown-admin-link');
                 if (adminLink) {
-                    if (localStorage.getItem('ccc_admin_token') || (user && user.isAdmin)) {
+                    const isAdmin = Boolean(user && (user.isAdmin === true || user.role === 'admin'));
+                    if (isAdmin) {
                         adminLink.classList.remove('hidden');
                     } else {
                         adminLink.classList.add('hidden');
@@ -1704,6 +1705,8 @@
                 // Desktop Nav Logged Out
                 if (navSigninBtn) navSigninBtn.classList.remove('hidden');
                 if (navUserMenu) navUserMenu.classList.add('hidden');
+                const adminLinkLoggedOut = document.getElementById('dropdown-admin-link');
+                if (adminLinkLoggedOut) adminLinkLoggedOut.classList.add('hidden');
 
                 // Mobile Nav Logged Out
                 if (mobileSigninBtn) mobileSigninBtn.classList.remove('hidden');
