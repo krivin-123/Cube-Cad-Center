@@ -54,6 +54,7 @@
         .fade-up-card.is-revealed {
             opacity: 1;
             transform: translateY(0);
+            will-change: auto;
         }
 
         .accordion-content {
@@ -92,6 +93,7 @@
             border: 1px solid #E5E7EB !important;
             box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
             transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+            contain: paint layout style;
         }
         
         .surface-card:hover {
@@ -114,7 +116,7 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
-            transition: all 0.2s ease;
+            transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
             box-shadow: 0 4px 12px rgba(196, 81, 0, 0.25);
             text-decoration: none;
         }
@@ -140,7 +142,7 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
-            transition: all 0.2s ease;
+            transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
             text-decoration: none;
         }
 
@@ -192,7 +194,7 @@
 </head>
 <body class="bg-background antialiased text-on-surface blueprint-grid min-h-screen relative z-0">
     <!-- Top Scroll Progress Bar -->
-    <div id="scroll-progress-bar" class="fixed top-0 left-0 h-[3px] bg-gradient-to-r from-primary via-amber-500 to-primary-container z-[9999] transition-all duration-75 pointer-events-none w-0 shadow-sm"></div>
+    <div id="scroll-progress-bar" class="fixed top-0 left-0 h-[3px] bg-gradient-to-r from-primary via-amber-500 to-primary-container z-[9999] pointer-events-none w-0 shadow-sm"></div>
 
     <!-- 1. Sticky Navigation -->
     <nav class="fixed top-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-6xl flex justify-between items-center z-[100]">
@@ -393,7 +395,7 @@
                 <div class="h-52 overflow-hidden relative">
                     <picture class="w-full h-full block">
     <source srcset="assets/images/architectural_render.webp" type="image/webp">
-    <img src="assets/images/architectural_render.jpg" alt="AutoCAD" width="400" height="208" loading="lazy" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+    <img src="assets/images/architectural_render.jpg" alt="AutoCAD" width="400" height="208" loading="lazy" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" decoding="async">
 </picture>
                     <div class="absolute top-4 left-4 bg-surface/90 backdrop-blur text-xs font-bold px-3 py-1 rounded-full text-on-surface border border-outline/20">Architectural & Interior</div>
                     <div class="absolute top-4 right-4 bg-primary text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm">Beginner Friendly</div>
@@ -422,7 +424,7 @@
                 <div class="h-52 overflow-hidden relative">
                     <picture class="w-full h-full block">
     <source srcset="assets/images/architecture_hero.webp" type="image/webp">
-    <img src="assets/images/architecture_hero.jpg" alt="Revit Architecture" width="400" height="208" loading="lazy" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+    <img src="assets/images/architecture_hero.jpg" alt="Revit Architecture" width="400" height="208" loading="lazy" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" decoding="async">
 </picture>
                     <div class="absolute top-4 left-4 bg-surface/90 backdrop-blur text-xs font-bold px-3 py-1 rounded-full text-on-surface border border-outline/20">Architectural & Interior</div>
                     <div class="absolute top-4 right-4 bg-primary text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm">Intermediate</div>
@@ -451,7 +453,7 @@
                 <div class="h-52 overflow-hidden relative">
                     <picture class="w-full h-full block">
     <source srcset="assets/images/interior_design.webp" type="image/webp">
-    <img src="assets/images/interior_design.jpg" alt="SketchUp & Interior 3D" width="400" height="208" loading="lazy" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+    <img src="assets/images/interior_design.jpg" alt="SketchUp & Interior 3D" width="400" height="208" loading="lazy" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" decoding="async">
 </picture>
                     <div class="absolute top-4 left-4 bg-surface/90 backdrop-blur text-xs font-bold px-3 py-1 rounded-full text-on-surface border border-outline/20">Architectural & Interior</div>
                     <div class="absolute top-4 right-4 bg-primary text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm">Beginner to Advanced</div>
@@ -603,7 +605,7 @@
                 <div class="group relative overflow-hidden rounded-xl h-80 cursor-pointer">
                     <picture class="w-full h-full block">
     <source srcset="assets/images/architecture_hero.webp" type="image/webp">
-    <img src="assets/images/architecture_hero.jpg" alt="Architectural BIM Design" width="400" height="320" loading="lazy" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 opacity-80 group-hover:opacity-100">
+    <img src="assets/images/architecture_hero.jpg" alt="Architectural BIM Design" width="400" height="320" loading="lazy" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 opacity-80 group-hover:opacity-100" decoding="async">
 </picture>
                     <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
                     <div class="absolute bottom-0 left-0 p-6">
@@ -615,7 +617,7 @@
                 <div class="group relative overflow-hidden rounded-xl h-80 cursor-pointer">
                     <picture class="w-full h-full block">
     <source srcset="assets/images/hvac_render.webp" type="image/webp">
-    <img src="assets/images/hvac_render.jpg" alt="Mechanical Component" width="400" height="320" loading="lazy" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 opacity-80 group-hover:opacity-100">
+    <img src="assets/images/hvac_render.jpg" alt="Mechanical Component" width="400" height="320" loading="lazy" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 opacity-80 group-hover:opacity-100" decoding="async">
 </picture>
                     <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
                     <div class="absolute bottom-0 left-0 p-6">
@@ -627,7 +629,7 @@
                 <div class="group relative overflow-hidden rounded-xl h-80 cursor-pointer">
                     <picture class="w-full h-full block">
     <source srcset="assets/images/interior_design.webp" type="image/webp">
-    <img src="assets/images/interior_design.jpg" alt="Spatial Interior Design" width="400" height="320" loading="lazy" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 opacity-80 group-hover:opacity-100">
+    <img src="assets/images/interior_design.jpg" alt="Spatial Interior Design" width="400" height="320" loading="lazy" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 opacity-80 group-hover:opacity-100" decoding="async">
 </picture>
                     <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
                     <div class="absolute bottom-0 left-0 p-6">
@@ -646,7 +648,7 @@
                 <div class="absolute inset-0 architectural-grid opacity-20 -z-10 translate-x-4 translate-y-4 rounded-2xl"></div>
                 <picture class="w-full h-auto block">
     <source srcset="assets/images/architecture_hero.webp" type="image/webp">
-    <img class="w-full h-auto object-cover rounded-2xl border border-outline/20 shadow-2xl transition-transform duration-700 group-hover:scale-[1.02]" src="assets/images/architecture_hero.jpg" alt="Cube Cad Center Studio" width="600" height="400" loading="lazy">
+    <img class="w-full h-auto object-cover rounded-2xl border border-outline/20 shadow-2xl transition-transform duration-700 group-hover:scale-[1.02]" src="assets/images/architecture_hero.jpg" alt="Cube Cad Center Studio" width="600" height="400" loading="lazy" decoding="async">
 </picture>
             </div>
             <div>
@@ -987,7 +989,7 @@
                     <a href="/" class="flex items-center gap-3 mb-6">
                         <picture>
     <source srcset="assets/images/logo.webp" type="image/webp">
-    <img src="assets/images/logo.png" alt="Cube Cad Center" width="48" height="48" loading="lazy" class="h-12 w-12 object-contain rounded-full shadow-sm">
+    <img src="assets/images/logo.png" alt="Cube Cad Center" width="48" height="48" loading="lazy" class="h-12 w-12 object-contain rounded-full shadow-sm" decoding="async">
 </picture>
                         <span class="font-bold text-xl text-on-surface">Cube Cad Center</span>
                     </a>
@@ -1106,26 +1108,38 @@
             const progressBar = document.getElementById('scroll-progress-bar');
             const navPills = document.querySelectorAll('nav .nav-pill');
             
-            const handleScroll = () => {
-                const winScroll = document.documentElement.scrollTop || document.body.scrollTop;
+            let scrollTicking = false;
+            let lastIsScrolled = null;
+
+            const updateScrollUI = () => {
+                const winScroll = window.scrollY || document.documentElement.scrollTop || 0;
                 const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
                 const scrolled = height > 0 ? (winScroll / height) * 100 : 0;
                 if (progressBar) progressBar.style.width = scrolled + '%';
 
                 const isScrolled = winScroll > 30;
-                navPills.forEach(pill => {
-                    if (isScrolled) {
-                        pill.classList.add('shadow-xl', 'bg-surface/95');
-                        pill.classList.remove('shadow-md');
-                    } else {
-                        pill.classList.remove('shadow-xl', 'bg-surface/95');
-                        pill.classList.add('shadow-md');
-                    }
-                });
+                if (isScrolled !== lastIsScrolled) {
+                    lastIsScrolled = isScrolled;
+                    navPills.forEach(pill => {
+                        if (isScrolled) {
+                            pill.classList.add('shadow-xl', 'bg-surface/95');
+                            pill.classList.remove('shadow-md');
+                        } else {
+                            pill.classList.remove('shadow-xl', 'bg-surface/95');
+                            pill.classList.add('shadow-md');
+                        }
+                    });
+                }
+                scrollTicking = false;
             };
 
-            window.addEventListener('scroll', handleScroll, { passive: true });
-            handleScroll();
+            window.addEventListener('scroll', () => {
+                if (!scrollTicking) {
+                    requestAnimationFrame(updateScrollUI);
+                    scrollTicking = true;
+                }
+            }, { passive: true });
+            updateScrollUI();
 
             // 4. Silky-Smooth GPU Reveal for Cards (IntersectionObserver)
             if ('IntersectionObserver' in window) {
@@ -1192,7 +1206,18 @@
                 }
             }
 
-            window.addEventListener('resize', resize);
+            window.addEventListener('resize', resize, { passive: true });
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) {
+                    if (animFrameId) {
+                        cancelAnimationFrame(animFrameId);
+                        animFrameId = null;
+                    }
+                } else if (isHeroVisible && !animFrameId) {
+                    animate();
+                }
+            });
 
             // Pause canvas when hero is scrolled out of view to maintain 60+ FPS
             if ('IntersectionObserver' in window) {
@@ -1331,7 +1356,7 @@
                 <div class="w-16 h-16 mx-auto mb-3 flex items-center justify-center">
                     <picture>
     <source srcset="assets/images/logo.webp" type="image/webp">
-    <img src="assets/images/logo.png" alt="Cube Cad Center Logo" width="56" height="56" loading="lazy" class="w-14 h-14 object-contain rounded-full shadow-md">
+    <img src="assets/images/logo.png" alt="Cube Cad Center Logo" width="56" height="56" loading="lazy" class="w-14 h-14 object-contain rounded-full shadow-md" decoding="async">
 </picture>
                 </div>
                 <h3 class="font-headline-md text-2xl font-bold text-on-surface" id="auth-modal-title">Welcome to Cube CAD</h3>

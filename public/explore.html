@@ -32,19 +32,27 @@
         .surface-card {
             background-color: #FFFFFF;
             border: 1px solid #E2E2E5;
-            transition: all 0.3s ease;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+            contain: paint layout style;
         }
         
         .surface-card:hover {
-            border: 2px solid #1A1A1B;
-            margin: -1px;
+            border-color: #1A1A1B;
             transform: translateY(-4px);
             box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
         }
+
+        .fade-in-section {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .fade-in-section.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
     </style>
-    <!-- GSAP for Smooth Animations -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
 </head>
 <body class="bg-background antialiased text-on-surface flex flex-col min-h-screen">
 <!-- Preloader -->
@@ -199,20 +207,25 @@
         </div>
     </footer>
 <script>
-        // Scroll animations for sections
+        // High-performance native scroll animations using IntersectionObserver
         document.addEventListener('DOMContentLoaded', () => {
-            gsap.utils.toArray('section').forEach(section => {
-                gsap.from(section, {
-                    scrollTrigger: {
-                        trigger: section,
-                        start: "top 80%"
-                    },
-                    opacity: 0,
-                    y: 50,
-                    duration: 0.8,
-                    ease: "power3.out"
+            if ('IntersectionObserver' in window) {
+                const observer = new IntersectionObserver((entries, obs) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('is-visible');
+                            obs.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+                document.querySelectorAll('section').forEach((section, idx) => {
+                    if (idx > 0) {
+                        section.classList.add('fade-in-section');
+                        observer.observe(section);
+                    }
                 });
-            });
+            }
         });
     </script>
 </body>
