@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
+    <script>document.documentElement.classList.add('js');</script>
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <title>Mechanical Design - Cube Cad Center</title>
     <meta name="description" content="Mechanical & Product Design syllabus at Cube Cad Center Ahmedabad. Master AutoCAD Mechanical, SolidWorks, and Creo with hands-on projects.">
@@ -10,14 +11,8 @@
     <link rel="apple-touch-icon" href="assets/images/logo-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
-    </noscript>
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block">
-    </noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block">
     <link rel="preload" href="assets/css/tailwind.min.css" as="style">
     <link rel="stylesheet" href="assets/css/tailwind.min.css">
     
@@ -32,15 +27,15 @@
         .surface-card {
             background-color: #FFFFFF;
             border: 1px solid #E2E2E5;
-            contain: paint layout style;
+            contain: layout style;
         }
 
-        .fade-in-section {
+        html.js .fade-in-section {
             opacity: 0;
             transform: translateY(30px);
             transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
         }
-        .fade-in-section.is-visible {
+        html.js .fade-in-section.is-visible {
             opacity: 1;
             transform: translateY(0);
         }
@@ -175,6 +170,11 @@
                         observer.observe(section);
                     }
                 });
+
+                // Safety timeout fallback
+                setTimeout(() => {
+                    document.querySelectorAll('.fade-in-section:not(.is-visible)').forEach(sec => sec.classList.add('is-visible'));
+                }, 250);
             }
         });
     </script>

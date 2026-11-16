@@ -2,6 +2,7 @@
 <html lang="en" class="scroll-smooth">
 <head>
     <meta charset="utf-8">
+    <script>document.documentElement.classList.add('js');</script>
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <title>Cube Cad Center</title>
     <meta name="description" content="Cube Cad Center offers certified CAD, BIM, Architectural, Mechanical, and Interior Design training programs in Ahmedabad with hands-on practical learning.">
@@ -11,14 +12,8 @@
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
-    </noscript>
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block">
-    </noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block">
     <link rel="preload" href="assets/css/tailwind.min.css" as="style">
     <link rel="stylesheet" href="assets/css/tailwind.min.css">
     
@@ -40,18 +35,29 @@
             -webkit-font-smoothing: antialiased;
         }
 
+        .material-symbols-outlined {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            line-height: 1;
+            overflow: hidden;
+            white-space: nowrap;
+            vertical-align: middle;
+            text-align: center;
+        }
+
         .hero-title, .hero-subtitle {
             opacity: 1 !important;
             visibility: visible !important;
         }
 
-        .fade-up-card {
+        html.js .fade-up-card {
             opacity: 0;
             transform: translateY(16px);
             transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
             will-change: opacity, transform;
         }
-        .fade-up-card.is-revealed {
+        html.js .fade-up-card.is-revealed {
             opacity: 1;
             transform: translateY(0);
             will-change: auto;
@@ -60,7 +66,7 @@
         .accordion-content {
             max-height: 0;
             overflow: hidden;
-            transition: max-height 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: max-height 0.4s ease-out;
         }
         .accordion-item.is-open .accordion-content {
             max-height: 500px;
@@ -93,7 +99,7 @@
             border: 1px solid #E5E7EB !important;
             box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
             transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
-            contain: paint layout style;
+            contain: layout style;
         }
         
         .surface-card:hover {
@@ -194,17 +200,17 @@
 </head>
 <body class="bg-background antialiased text-on-surface blueprint-grid min-h-screen relative z-0">
     <!-- Top Scroll Progress Bar -->
-    <div id="scroll-progress-bar" class="fixed top-0 left-0 h-[3px] bg-gradient-to-r from-primary via-amber-500 to-primary-container z-[9999] pointer-events-none w-0 shadow-sm"></div>
+    <div id="scroll-progress-bar" class="fixed top-0 left-0 h-[3px] w-full bg-gradient-to-r from-primary via-amber-500 to-primary-container z-[9999] pointer-events-none shadow-sm origin-left scale-x-0 will-change-transform"></div>
 
     <!-- 1. Sticky Navigation -->
     <nav class="fixed top-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-6xl flex justify-between items-center z-[100]">
         <!-- Left: Logo Box -->
-        <a class="nav-pill rounded-full px-5 py-2.5 flex items-center gap-3 transition-transform hover:scale-[0.99] no-underline" href="/">
+        <a class="nav-pill rounded-full px-5 py-2.5 flex items-center gap-3 transition-transform hover:scale-[0.99] no-underline whitespace-nowrap shrink-0" href="/">
             <picture>
     <source srcset="assets/images/logo.webp" type="image/webp">
     <img src="assets/images/logo.png" alt="Cube Cad Center Logo" width="36" height="36" class="h-9 w-9 object-contain rounded-full shadow-sm">
 </picture>
-            <span class="font-headline-md text-base font-bold text-on-surface tracking-tight">Cube Cad Center</span>
+            <span class="font-headline-md text-base font-bold text-on-surface tracking-tight whitespace-nowrap">Cube Cad Center</span>
         </a>
         
         <div class="nav-pill rounded-full px-5 py-2 hidden md:flex items-center gap-5">
@@ -268,10 +274,10 @@
 
         <!-- Mobile Buttons -->
         <div class="flex items-center gap-2 md:hidden">
-            <a href="#book-appointment" class="btn-primary !p-2 rounded-full shadow-sm no-underline flex items-center justify-center">
+            <a href="#book-appointment" class="btn-primary !p-2 rounded-full shadow-sm no-underline flex items-center justify-center w-[34px] h-[34px] shrink-0">
                 <span class="material-symbols-outlined text-[18px]">calendar_month</span>
             </a>
-            <button class="nav-pill rounded-full p-2.5 text-on-surface flex items-center justify-center" id="mobile-menu-btn" aria-label="Toggle mobile menu">
+            <button class="nav-pill rounded-full p-2.5 text-on-surface flex items-center justify-center w-[42px] h-[50px] shrink-0" id="mobile-menu-btn" aria-label="Toggle mobile menu">
                 <span class="material-symbols-outlined text-xl">menu</span>
             </button>
         </div>
@@ -325,7 +331,7 @@
         <div class="relative z-10 px-4 sm:px-6 md:px-12 max-w-4xl mx-auto text-center flex flex-col items-center mt-6">
             <div class="flex flex-col items-center gap-6">
                 <!-- Architecture Category Chip -->
-                <div class="chip">
+                <div class="chip whitespace-nowrap">
                     <span class="material-symbols-outlined text-[15px]">architecture</span>
                     <span>ARCHITECTURAL, CAD &amp; BIM INSTITUTE</span>
                 </div>
@@ -1110,12 +1116,25 @@
             
             let scrollTicking = false;
             let lastIsScrolled = null;
+            let maxScroll = 0;
+
+            const recalcMaxScroll = () => {
+                maxScroll = Math.max(1, (document.documentElement.scrollHeight || document.body.scrollHeight) - window.innerHeight);
+            };
+            window.addEventListener('resize', recalcMaxScroll, { passive: true });
+            recalcMaxScroll();
+
+            let lastProgress = -1;
 
             const updateScrollUI = () => {
-                const winScroll = window.scrollY || document.documentElement.scrollTop || 0;
-                const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-                const scrolled = height > 0 ? (winScroll / height) * 100 : 0;
-                if (progressBar) progressBar.style.width = scrolled + '%';
+                const winScroll = window.pageYOffset !== undefined ? window.pageYOffset : (window.scrollY || 0);
+                if (maxScroll <= 1) recalcMaxScroll();
+                const progress = Math.min(1, Math.max(0, winScroll / maxScroll));
+                const roundedProgress = Math.round(progress * 1000) / 1000;
+                if (progressBar && roundedProgress !== lastProgress) {
+                    lastProgress = roundedProgress;
+                    progressBar.style.transform = `scaleX(${roundedProgress})`;
+                }
 
                 const isScrolled = winScroll > 30;
                 if (isScrolled !== lastIsScrolled) {
@@ -1156,6 +1175,11 @@
                     card.classList.add('fade-up-card');
                     revealObserver.observe(card);
                 });
+
+                // Safety timeout fallback: if IntersectionObserver stalls or is forced not to fire, reveal elements
+                setTimeout(() => {
+                    document.querySelectorAll('.fade-up-card:not(.is-revealed)').forEach(card => card.classList.add('is-revealed'));
+                }, 250);
             } else {
                 document.querySelectorAll('.course-card, .surface-card').forEach(card => {
                     card.classList.add('is-revealed');
@@ -1227,8 +1251,11 @@
                         isHeroVisible = entry.isIntersecting;
                         if (isHeroVisible && !animFrameId) {
                             animate();
+                        } else if (!isHeroVisible && animFrameId) {
+                            cancelAnimationFrame(animFrameId);
+                            animFrameId = null;
                         }
-                    }, { threshold: 0.05 });
+                    }, { threshold: 0 });
                     heroObs.observe(heroSection);
                 }
             }
