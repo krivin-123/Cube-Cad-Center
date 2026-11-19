@@ -62,6 +62,6 @@ document.addEventListener('DOMContentLoaded', () => {
         document.addEventListener('click', event => {
             if (!menu.contains(event.target) && !toggle.contains(event.target)) closeMobileMenu();
         });
-        matchMedia('(min-width: 768px)').addEventListener('change', event => { if (event.matches) closeMobileMenu(); });
+        matchMedia('(min-width: 1024px)').addEventListener('change', event => { if (event.matches) closeMobileMenu(); });
     }
 });

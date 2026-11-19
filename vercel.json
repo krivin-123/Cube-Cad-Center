@@ -79,5 +79,6 @@
     }
   ],
   "buildCommand": "npm run build",
-  "outputDirectory": "public"
+  "outputDirectory": "public",
+  "framework": null
 }

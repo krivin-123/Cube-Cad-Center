@@ -69,3 +69,21 @@ footer a:hover { text-decoration: underline; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .fade-up-card, .fade-in-section { opacity: 1 !important; transform: none !important; }
 }
+@media (max-width: 380px) {
+  nav > a.nav-pill { padding: .5rem .65rem; gap: .35rem; }
+  nav > a.nav-pill img { width: 28px; height: 28px; }
+  nav > a.nav-pill span { font-size: .8125rem; }
+  nav > .md\:hidden { gap: .25rem; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  nav > a.nav-pill { padding-inline: .75rem; gap: .5rem; }
+  nav > a.nav-pill span { font-size: .875rem; }
+  nav > .md\:flex { gap: .75rem; padding-inline: .75rem; }
+  nav > .md\:flex a { font-size: .8125rem; }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  nav > .md\:flex { display: none; }
+  nav > .md\:hidden:not(#mobile-menu) { display: flex; }
+  #mobile-menu:not(.hidden) { display: flex; }
+}
