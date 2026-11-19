@@ -9,14 +9,14 @@
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="192x192" href="assets/images/logo-icon.png">
     <link rel="apple-touch-icon" href="assets/images/logo-icon.png">
-    
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block">
     <link rel="preload" href="assets/css/tailwind.min.css" as="style">
     <link rel="stylesheet" href="assets/css/tailwind.min.css">
-    
+
     <style>
         .blueprint-grid {
             background-image: 
@@ -24,7 +24,7 @@
                 linear-gradient(to bottom, #e2e2e4 1px, transparent 1px);
             background-size: 24px 24px;
         }
-    
+
         </style>
     <style>
         body {
@@ -101,7 +101,7 @@
             transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
             contain: layout style;
         }
-        
+
         .surface-card:hover {
             border-color: #FF7900 !important;
             box-shadow: 0 10px 24px -4px rgba(0, 0, 0, 0.06);
@@ -126,7 +126,7 @@
             box-shadow: 0 4px 12px rgba(196, 81, 0, 0.25);
             text-decoration: none;
         }
-        
+
         .btn-primary:hover {
             background-color: #AB4200;
             transform: translateY(-1px);
@@ -197,8 +197,11 @@
             gap: 6px;
         }
     </style>
+    <link rel="stylesheet" href="/assets/css/ux.css?v=20261120">
+    <script defer src="/assets/js/ux.js?v=20261120"></script>
 </head>
 <body class="bg-background antialiased text-on-surface blueprint-grid min-h-screen relative z-0">
+<a class="skip-link" href="#main-content">Skip to content</a>
     <!-- Top Scroll Progress Bar -->
     <div id="scroll-progress-bar" class="fixed top-0 left-0 h-[3px] w-full bg-gradient-to-r from-primary via-amber-500 to-primary-container z-[9999] pointer-events-none shadow-sm origin-left scale-x-0 will-change-transform"></div>
 
@@ -212,7 +215,7 @@
 </picture>
             <span class="font-headline-md text-base font-bold text-on-surface tracking-tight whitespace-nowrap">Cube Cad Center</span>
         </a>
-        
+
         <div class="nav-pill rounded-full px-5 py-2 hidden md:flex items-center gap-5">
             <a class="font-nav-label text-sm text-on-surface-variant hover:text-primary transition-colors font-medium flex items-center gap-1.5 no-underline" href="#courses">
                 <span class="material-symbols-outlined text-[17px]">school</span>
@@ -274,10 +277,10 @@
 
         <!-- Mobile Buttons -->
         <div class="flex items-center gap-2 md:hidden">
-            <a href="#book-appointment" class="btn-primary !p-2 rounded-full shadow-sm no-underline flex items-center justify-center w-[34px] h-[34px] shrink-0">
+            <a href="#book-appointment" aria-label="Book an appointment" class="btn-primary !p-2 rounded-full shadow-sm no-underline flex items-center justify-center w-[34px] h-[34px] shrink-0">
                 <span class="material-symbols-outlined text-[18px]">calendar_month</span>
             </a>
-            <button class="nav-pill rounded-full p-2.5 text-on-surface flex items-center justify-center w-[42px] h-[50px] shrink-0" id="mobile-menu-btn" aria-label="Toggle mobile menu">
+            <button class="nav-pill rounded-full p-2.5 text-on-surface flex items-center justify-center w-[42px] h-[50px] shrink-0" id="mobile-menu-btn" aria-label="Toggle mobile menu" aria-controls="mobile-menu" aria-expanded="false">
                 <span class="material-symbols-outlined text-xl">menu</span>
             </button>
         </div>
@@ -290,7 +293,7 @@
             <a href="#about" class="font-headline-md text-base text-on-surface hover:text-primary transition-colors mobile-link no-underline">About Us</a>
             <a href="#why-choose-us" class="font-headline-md text-base text-on-surface hover:text-primary transition-colors mobile-link no-underline">Why Choose Us</a>
             <a href="#faq" class="font-headline-md text-base text-on-surface hover:text-primary transition-colors mobile-link no-underline">FAQ</a>
-            
+
             <div class="w-4/5 h-[1px] bg-neutral-200 my-1"></div>
 
             <a href="#book-appointment" onclick="closeMobileMenu();" class="btn-primary w-4/5 py-2.5 text-sm flex items-center justify-center gap-2 shadow-md no-underline text-center">
@@ -327,7 +330,7 @@
     <section id="hero" class="relative min-h-[85vh] flex flex-col justify-center overflow-hidden bg-background pt-32 pb-16 z-20">
         <canvas id="waves-canvas" class="absolute inset-0 w-full h-full z-0 opacity-30 pointer-events-none"></canvas>
         <div class="absolute inset-0 bg-gradient-to-br from-surface-container-low/40 to-background pointer-events-none z-0"></div>
-        
+
         <div class="relative z-10 px-4 sm:px-6 md:px-12 max-w-4xl mx-auto text-center flex flex-col items-center mt-6">
             <div class="flex flex-col items-center gap-6">
                 <!-- Architecture Category Chip -->
@@ -348,7 +351,7 @@
                     <a href="#courses" class="btn-primary no-underline">
                         <span class="material-symbols-outlined text-lg">school</span>
                         <span>Explore Courses</span>
-                        <span class="material-symbols-outlined text-base">arrow_forward</span>
+
                     </a>
                     <a href="#book-appointment" class="btn-secondary no-underline">
                         <span class="material-symbols-outlined text-lg text-primary">calendar_month</span>
@@ -390,14 +393,14 @@
             <div class="flex items-center justify-center gap-3">
                 <a href="explore" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary/10 hover:bg-primary text-primary hover:text-white font-bold text-xs uppercase tracking-wider transition-all duration-200 border border-primary/20 no-underline">
                     <span class="material-symbols-outlined text-[17px]">menu_book</span>
-                    View Full Discipline Catalog (4 Disciplines) &rarr;
+                    Browse all 4 disciplines
                 </a>
             </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="course-grid">
             <!-- Course Card 1: AutoCAD -->
-            <div class="course-card surface-card flex flex-col rounded-2xl overflow-hidden group cursor-pointer transition-all duration-300" data-category="architecture">
+            <div class="course-card surface-card flex flex-col rounded-2xl overflow-hidden group transition-all duration-300" data-category="architecture">
                 <div class="h-52 overflow-hidden relative">
                     <picture class="w-full h-full block">
     <source srcset="assets/images/architectural_render.webp" type="image/webp">
@@ -420,13 +423,13 @@
                         </ul>
                     </div>
                     <div class="mt-auto">
-                        <a href="syllabus-architectural#autocad" class="w-full py-2.5 rounded-full border border-primary text-primary font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all hover:bg-primary hover:text-white no-underline">Explore Syllabus <span class="material-symbols-outlined text-[16px]">arrow_forward</span></a>
+                        <a href="syllabus-architectural#autocad" class="w-full py-2.5 rounded-full border border-primary text-primary font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all hover:bg-primary hover:text-white no-underline">Explore Syllabus </a>
                     </div>
                 </div>
             </div>
 
             <!-- Course Card 2: Revit Architecture -->
-            <div class="course-card surface-card flex flex-col rounded-2xl overflow-hidden group cursor-pointer transition-all duration-300" data-category="architecture">
+            <div class="course-card surface-card flex flex-col rounded-2xl overflow-hidden group transition-all duration-300" data-category="architecture">
                 <div class="h-52 overflow-hidden relative">
                     <picture class="w-full h-full block">
     <source srcset="assets/images/architecture_hero.webp" type="image/webp">
@@ -449,13 +452,13 @@
                         </ul>
                     </div>
                     <div class="mt-auto">
-                        <a href="syllabus-architectural#revit" class="w-full py-2.5 rounded-full border border-primary text-primary font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all hover:bg-primary hover:text-white no-underline">Explore Syllabus <span class="material-symbols-outlined text-[16px]">arrow_forward</span></a>
+                        <a href="syllabus-architectural#revit" class="w-full py-2.5 rounded-full border border-primary text-primary font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all hover:bg-primary hover:text-white no-underline">Explore Syllabus </a>
                     </div>
                 </div>
             </div>
 
             <!-- Course Card 3: SketchUp & Interior Design -->
-            <div class="course-card surface-card flex flex-col rounded-2xl overflow-hidden group cursor-pointer transition-all duration-300" data-category="architecture">
+            <div class="course-card surface-card flex flex-col rounded-2xl overflow-hidden group transition-all duration-300" data-category="architecture">
                 <div class="h-52 overflow-hidden relative">
                     <picture class="w-full h-full block">
     <source srcset="assets/images/interior_design.webp" type="image/webp">
@@ -478,7 +481,7 @@
                         </ul>
                     </div>
                     <div class="mt-auto">
-                        <a href="syllabus-architectural#sketchup" class="w-full py-2.5 rounded-full border border-primary text-primary font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all hover:bg-primary hover:text-white no-underline">Explore Syllabus <span class="material-symbols-outlined text-[16px]">arrow_forward</span></a>
+                        <a href="syllabus-architectural#sketchup" class="w-full py-2.5 rounded-full border border-primary text-primary font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all hover:bg-primary hover:text-white no-underline">Explore Syllabus </a>
                     </div>
                 </div>
             </div>
@@ -488,7 +491,7 @@
         <div class="mt-12 text-center flex flex-col sm:flex-row items-center justify-center gap-4">
             <a href="explore" class="btn-primary inline-flex items-center gap-2 text-sm sm:text-base">
                 <span class="material-symbols-outlined text-[18px]">menu_book</span>
-                View All 17 Courses &rarr;
+                View All Programs
             </a>
             <a href="#book-appointment" class="btn-secondary inline-flex items-center gap-2 text-sm sm:text-base">
                 <span class="material-symbols-outlined text-[18px]">calendar_month</span>
@@ -504,7 +507,7 @@
                 <h2 class="font-headline-xl text-4xl md:text-5xl text-on-surface mb-6 font-bold">Why Choose Cube Cad Center</h2>
                 <p class="font-body-lg text-lg text-on-surface-variant">We don't just teach software. We build industry-ready professionals through hands-on methodology.</p>
             </div>
-            
+
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 <!-- Benefit 1 -->
                 <div class="surface-card p-6 rounded-2xl group">
@@ -564,11 +567,11 @@
             <div class="chip mb-4">THE PROCESS</div>
             <h2 class="font-headline-xl text-4xl md:text-5xl text-on-surface mb-6 font-bold">Your Path to Mastery</h2>
         </div>
-        
+
         <div class="grid grid-cols-1 md:grid-cols-4 gap-8 relative">
             <!-- Connecting Line (Desktop) -->
             <div class="hidden md:block absolute top-12 left-[10%] right-[10%] h-0.5 bg-outline/20 z-0"></div>
-            
+
             <!-- Step 1 -->
             <div class="relative z-10 flex flex-col items-center text-center group">
                 <div class="w-24 h-24 rounded-full bg-surface border-4 border-surface-variant flex items-center justify-center mb-6 text-2xl font-bold text-primary group-hover:border-primary transition-colors shadow-lg">01</div>
@@ -605,7 +608,7 @@
                     <p class="text-surface-variant text-lg">Don't just memorize menus. You will create production-ready deliverables that prove your capability.</p>
                 </div>
             </div>
-            
+
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <!-- Project 1 -->
                 <div class="group relative overflow-hidden rounded-xl h-80 cursor-pointer">
@@ -654,7 +657,7 @@
                 <div class="absolute inset-0 architectural-grid opacity-20 -z-10 translate-x-4 translate-y-4 rounded-2xl"></div>
                 <picture class="w-full h-auto block">
     <source srcset="assets/images/architecture_hero.webp" type="image/webp">
-    <img class="w-full h-auto object-cover rounded-2xl border border-outline/20 shadow-2xl transition-transform duration-700 group-hover:scale-[1.02]" src="assets/images/architecture_hero.jpg" alt="Cube Cad Center Studio" width="600" height="400" loading="lazy" decoding="async">
+    <img class="w-full h-auto object-cover rounded-2xl border border-outline/20 shadow-2xl transition-transform duration-700 group-hover:scale-[1.02]" src="assets/images/architecture_hero.jpg" alt="Architectural building visualization" width="600" height="400" loading="lazy" decoding="async">
 </picture>
             </div>
             <div>
@@ -668,7 +671,7 @@
                         We bridge the gap between academic theory and industry practice. We provide rigorous, hands-on training that transforms students into highly sought-after professionals capable of executing complex technical designs with absolute precision. Our modern software training and real-world projects prepare you directly for the workforce.
                     </p>
                 </div>
-                <a href="#about" class="btn-primary mt-8 inline-flex items-center gap-2">Learn More About Us <span class="material-symbols-outlined text-sm">arrow_forward</span></a>
+                <a href="#contact" class="btn-primary mt-8">Visit our Ahmedabad studios</a>
             </div>
         </div>
     </section>
@@ -682,7 +685,7 @@
         <h2 class="font-headline-xl text-4xl md:text-5xl text-on-surface mb-6 font-bold">Frequently Asked Questions</h2>
         <p class="font-body-lg text-lg text-on-surface-variant">Find quick answers to common questions about our CAD and BIM training programs.</p>
     </div>
-    
+
     <div class="flex flex-col gap-4">
         <!-- FAQ 1 -->
         <div class="surface-card rounded-2xl overflow-hidden accordion-item border border-outline/20 group">
@@ -698,7 +701,7 @@
                 </div>
             </div>
         </div>
-        
+
         <!-- FAQ 2 -->
         <div class="surface-card rounded-2xl overflow-hidden accordion-item border border-outline/20 group">
             <button class="w-full flex items-center justify-between p-6 md:p-8 font-headline-md font-medium text-left text-lg text-on-surface hover:text-primary transition-all accordion-trigger bg-surface-variant/30">
@@ -713,7 +716,7 @@
                 </div>
             </div>
         </div>
-        
+
         <!-- FAQ 3 -->
         <div class="surface-card rounded-2xl overflow-hidden accordion-item border border-outline/20 group">
             <button class="w-full flex items-center justify-between p-6 md:p-8 font-headline-md font-medium text-left text-lg text-on-surface hover:text-primary transition-all accordion-trigger bg-surface-variant/30">
@@ -728,7 +731,7 @@
                 </div>
             </div>
         </div>
-        
+
         <!-- FAQ 4 -->
         <div class="surface-card rounded-2xl overflow-hidden accordion-item border border-outline/20 group">
             <button class="w-full flex items-center justify-between p-6 md:p-8 font-headline-md font-medium text-left text-lg text-on-surface hover:text-primary transition-all accordion-trigger bg-surface-variant/30">
@@ -753,7 +756,7 @@
         <div class="text-center mb-10 max-w-2xl mx-auto">
             <div class="chip mb-3">SCHEDULE A VISIT</div>
             <h2 class="font-headline-xl text-3xl md:text-5xl text-on-surface mb-3 font-extrabold tracking-tight">Book an Appointment</h2>
-            <p class="font-body-lg text-base md:text-lg text-on-surface-variant">Quick & simple — select your service, choose a date & time slot, and get confirmed in under 1 minute.</p>
+            <p class="font-body-lg text-base md:text-lg text-on-surface-variant">Choose your service and time, then sign in to submit your appointment request.</p>
         </div>
 
         <!-- Appointment Container -->
@@ -773,7 +776,7 @@
 
             <!-- ── FORM VIEW (Streamlined Single View for < 1 min booking) ── -->
             <div id="appt-form-view" class="surface-card rounded-3xl p-6 sm:p-9 border border-outline/10 shadow-xl bg-surface-container-lowest">
-                
+
                 <!-- Mandatory Account / Login Requirement Banner -->
                 <div id="booking-auth-banner" class="mb-6 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between flex-wrap gap-3 transition-all">
                     <div id="booking-auth-text" class="flex items-center gap-2.5 text-xs sm:text-sm font-medium text-amber-300">
@@ -791,7 +794,7 @@
                 </div>
 
                 <form id="appt-booking-form" onsubmit="event.preventDefault(); submitAppointment();" novalidate>
-                    
+
                     <!-- Default Branch Hidden Field (Satellite HQ) -->
                     <input type="hidden" id="appt-branch" name="branch" value="SATELLITE BRANCH">
 
@@ -849,7 +852,7 @@
                                 <span class="material-symbols-outlined text-primary text-[19px]">schedule</span>
                                 3. Select Available Time Slot <span class="text-error text-xs">*</span>
                             </label>
-                            <span id="appt-slots-summary" class="text-xs text-on-surface-variant font-medium">Max 3 users / slot</span>
+                            <span id="appt-slots-summary" role="status" aria-live="polite" class="text-xs text-on-surface-variant font-medium">Max 3 users / slot</span>
                         </div>
 
                         <!-- Slot Grid -->
@@ -959,37 +962,14 @@
     </section>
 
     <!-- 12. Final CTA -->
-    <section class="py-24 max-w-7xl mx-auto px-6 mb-12">
-        <div class="bg-on-surface rounded-3xl p-12 md:p-20 text-center relative overflow-hidden">
-            <!-- Grid overlay -->
-            <div class="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-[size:40px_40px] pointer-events-none"></div>
-            
-            <div class="relative z-10 max-w-3xl mx-auto">
-                <h2 class="text-4xl md:text-5xl font-bold text-white mb-6 leading-tight">Ready to Build Your Future With CAD & BIM?</h2>
-                <p class="text-xl text-surface-variant opacity-90 mb-10">Choose a course, develop practical skills, and take the next step toward your engineering or design career today.</p>
-                
-                <div class="flex flex-col sm:flex-row justify-center gap-3.5 max-w-xl mx-auto">
-                    <a href="#courses" class="btn-primary text-sm sm:text-base flex items-center justify-center gap-2">
-                        Explore All Courses <span class="material-symbols-outlined text-[17px]">arrow_forward</span>
-                    </a>
-                    <a href="#book-appointment" class="px-7 py-3.5 rounded-full bg-white text-on-surface font-semibold text-sm sm:text-base hover:bg-surface-variant transition-all flex items-center justify-center gap-2 no-underline shadow-sm">
-                        <span class="material-symbols-outlined text-primary text-[17px]">calendar_month</span>
-                        Book Appointment
-                    </a>
-                    <a href="#contact" class="px-7 py-3.5 rounded-full border border-white/30 text-white font-semibold text-sm sm:text-base hover:bg-white/10 transition-colors flex items-center justify-center no-underline">
-                        Contact Us
-                    </a>
-                </div>
-            </div>
-        </div>
-    </section>
+
     </main>
 
     <!-- 13. Footer Redesign -->
     <footer id="contact" class="bg-surface-variant/50 border-t border-outline/20 pt-20 pb-10">
         <div class="max-w-7xl mx-auto px-6">
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
-                
+
                 <!-- Column 1: Brand -->
                 <div>
                     <a href="/" class="flex items-center gap-3 mb-6">
@@ -1012,7 +992,7 @@
                         <li><a href="syllabus-structural" class="hover:text-primary transition-colors">Structural & Civil Engineering</a></li>
                         <li><a href="syllabus-mechanical" class="hover:text-primary transition-colors">Mechanical & Product Design</a></li>
                         <li><a href="syllabus-mep" class="hover:text-primary transition-colors">HVAC & MEPF Engineering</a></li>
-                        <li><a href="explore" class="hover:text-primary transition-colors font-semibold text-primary">View All 17 Courses &rarr;</a></li>
+                        <li><a href="explore" class="hover:text-primary transition-colors font-semibold text-primary">View All Programs</a></li>
                     </ul>
                 </div>
 
@@ -1064,8 +1044,8 @@
             </div>
 
             <div class="border-t border-outline/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
-                <p class="text-sm text-on-surface-variant">&copy; 2026 Cube Cad Center. All rights reserved.</p>
-                
+                <p class="text-sm text-on-surface-variant">&copy; 2026 Cube Cad Center. All rights reserved.</p><div class="footer-legal"><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a></div>
+
             </div>
         </div>
     </footer>
@@ -1073,27 +1053,25 @@
     <!-- Scripts -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            // 1. Single, Clean FAQ Accordion Logic
-            const accordionItems = document.querySelectorAll('.accordion-item');
-            accordionItems.forEach(item => {
+            const accordionItems = [...document.querySelectorAll('.accordion-item')];
+            accordionItems.forEach((item, index) => {
                 const trigger = item.querySelector('.accordion-trigger');
-                if (!trigger) return;
-
+                const panel = item.querySelector('.accordion-content');
+                trigger.id = `faq-question-${index}`;
+                panel.id = `faq-answer-${index}`;
+                trigger.setAttribute('aria-controls', panel.id);
+                trigger.setAttribute('aria-expanded', 'false');
+                panel.setAttribute('role', 'region');
+                panel.setAttribute('aria-labelledby', trigger.id);
+                panel.hidden = true;
                 trigger.addEventListener('click', () => {
-                    const isOpen = item.classList.contains('is-open');
-
-                    // Close all other accordion items
-                    accordionItems.forEach(otherItem => {
-                        if (otherItem !== item) {
-                            otherItem.classList.remove('is-open');
-                        }
+                    const open = trigger.getAttribute('aria-expanded') !== 'true';
+                    accordionItems.forEach(other => {
+                        const expanded = other === item && open;
+                        other.classList.toggle('is-open', expanded);
+                        other.querySelector('.accordion-trigger').setAttribute('aria-expanded', String(expanded));
+                        other.querySelector('.accordion-content').hidden = !expanded;
                     });
-
-                    if (!isOpen) {
-                        item.classList.add('is-open');
-                    } else {
-                        item.classList.remove('is-open');
-                    }
                 });
             });
 
@@ -1105,7 +1083,7 @@
                     const targetEl = document.querySelector(targetId);
                     if (targetEl) {
                         e.preventDefault();
-                        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        targetEl.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
                     }
                 });
             });
@@ -1113,7 +1091,7 @@
             // 3. Top Scroll Progress Bar & Floating Navbar Elevation
             const progressBar = document.getElementById('scroll-progress-bar');
             const navPills = document.querySelectorAll('nav .nav-pill');
-            
+
             let scrollTicking = false;
             let lastIsScrolled = null;
             let maxScroll = 0;
@@ -1190,7 +1168,7 @@
         // 5. High-Performance Lightweight Hero Waves Canvas
         (function() {
             const canvas = document.getElementById('waves-canvas');
-            if (!canvas) return;
+            if (!canvas || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
             const ctx = canvas.getContext('2d');
             let width, height;
             let points = [];
@@ -1321,7 +1299,7 @@
 
                     // Filter courses
                     const filterValue = btn.getAttribute('data-filter');
-                    
+
                     courseCards.forEach(card => {
                         if (filterValue === 'all' || card.getAttribute('data-category') === filterValue) {
                             card.style.display = 'flex';
@@ -1340,7 +1318,7 @@
             const menuBtn = document.getElementById('mobile-menu-btn');
             const mobileMenu = document.getElementById('mobile-menu');
             const mobileLinks = document.querySelectorAll('.mobile-link');
-            
+
             if(menuBtn && mobileMenu) {
                 menuBtn.addEventListener('click', () => {
                     if (mobileMenu.classList.contains('hidden')) {
@@ -1371,10 +1349,10 @@
     <!-- ========================================== -->
     <!-- AUTHENTICATION MODAL (Sign In & Sign Up)   -->
     <!-- ========================================== -->
-    <div id="auth-modal" class="fixed inset-0 z-[200] hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fadeIn">
+    <div id="auth-modal" role="dialog" aria-modal="true" aria-label="Sign in or create an account" tabindex="-1" class="fixed inset-0 z-[200] hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fadeIn">
         <div class="surface-card bg-surface w-full max-w-md rounded-3xl p-6 sm:p-8 shadow-2xl relative border border-outline/20">
             <!-- Close Button -->
-            <button onclick="closeAuthModal()" class="absolute top-5 right-5 text-on-surface-variant hover:text-on-surface p-1 rounded-full hover:bg-surface-variant transition-colors">
+            <button onclick="closeAuthModal()" aria-label="Close sign in" class="absolute top-5 right-5 text-on-surface-variant hover:text-on-surface p-1 rounded-full hover:bg-surface-variant transition-colors">
                 <span class="material-symbols-outlined text-2xl">close</span>
             </button>
 
@@ -1396,31 +1374,31 @@
                     Sign In
                 </button>
                 <button id="tab-btn-signup" onclick="switchAuthTab('signup')" class="flex-1 py-2 text-xs font-bold rounded-full transition-all text-on-surface hover:text-primary">
-                    Create New / Sign Up
+                    Create Account
                 </button>
             </div>
 
             <!-- Alert Box for Errors/Success -->
-            <div id="auth-alert" class="hidden mb-4 p-3 rounded-xl text-xs font-medium border flex items-center gap-2"></div>
+            <div id="auth-alert" role="status" aria-live="polite" class="hidden mb-4 p-3 rounded-xl text-xs font-medium border flex items-center gap-2"></div>
 
             <!-- SIGN IN VIEW -->
             <form id="signin-form" onsubmit="handleSignIn(event)" class="space-y-4">
                 <div>
-                    <label class="block text-xs font-bold text-on-surface mb-1.5 uppercase tracking-wider">Email Address</label>
+                    <label for="signin-email" class="block text-xs font-bold text-on-surface mb-1.5 uppercase tracking-wider">Email Address</label>
                     <div class="relative">
                         <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">mail</span>
-                        <input type="email" id="signin-email" required placeholder="name@example.com" class="w-full pl-10 pr-4 py-2.5 bg-surface-container-low rounded-xl border border-outline/20 text-on-surface text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all">
+                        <input type="email" id="signin-email" autocomplete="email" required placeholder="name@example.com" class="w-full pl-10 pr-4 py-2.5 bg-surface-container-low rounded-xl border border-outline/20 text-on-surface text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all">
                     </div>
                 </div>
 
                 <div>
                     <div class="flex justify-between items-center mb-1.5">
-                        <label class="block text-xs font-bold text-on-surface uppercase tracking-wider">Password</label>
+                        <label for="signin-password" class="block text-xs font-bold text-on-surface uppercase tracking-wider">Password</label>
                     </div>
                     <div class="relative">
                         <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">lock</span>
-                        <input type="password" id="signin-password" required placeholder="••••••••" class="w-full pl-10 pr-10 py-2.5 bg-surface-container-low rounded-xl border border-outline/20 text-on-surface text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all">
-                        <button type="button" onclick="togglePasswordVisibility('signin-password', this)" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface">
+                        <input type="password" id="signin-password" autocomplete="current-password" required placeholder="••••••••" class="w-full pl-10 pr-10 py-2.5 bg-surface-container-low rounded-xl border border-outline/20 text-on-surface text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all">
+                        <button type="button" aria-label="Show password" onclick="togglePasswordVisibility('signin-password', this)" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface">
                             <span class="material-symbols-outlined text-[18px]">visibility</span>
                         </button>
                     </div>
@@ -1440,52 +1418,52 @@
 
                 <p class="text-center text-xs text-on-surface-variant pt-2">
                     Don't have an account? 
-                    <button type="button" onclick="switchAuthTab('signup')" class="text-primary font-bold hover:underline">Create new email / Sign up</button>
+                    <button type="button" onclick="switchAuthTab('signup')" class="text-primary font-bold hover:underline">Create an account</button>
                 </p>
             </form>
 
             <!-- SIGN UP VIEW -->
             <form id="signup-form" onsubmit="handleSignUp(event)" class="space-y-3.5 hidden">
                 <div>
-                    <label class="block text-xs font-bold text-on-surface mb-1 uppercase tracking-wider">Full Name</label>
+                    <label for="signup-name" class="block text-xs font-bold text-on-surface mb-1 uppercase tracking-wider">Full Name</label>
                     <div class="relative">
                         <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">person</span>
-                        <input type="text" id="signup-name" required placeholder="John Doe" class="w-full pl-10 pr-4 py-2.5 bg-surface-container-low rounded-xl border border-outline/20 text-on-surface text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all">
+                        <input type="text" id="signup-name" autocomplete="name" required placeholder="John Doe" class="w-full pl-10 pr-4 py-2.5 bg-surface-container-low rounded-xl border border-outline/20 text-on-surface text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all">
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-on-surface mb-1 uppercase tracking-wider">Email Address</label>
+                    <label for="signup-email" class="block text-xs font-bold text-on-surface mb-1 uppercase tracking-wider">Email Address</label>
                     <div class="relative">
                         <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">mail</span>
-                        <input type="email" id="signup-email" required placeholder="name@example.com" class="w-full pl-10 pr-4 py-2.5 bg-surface-container-low rounded-xl border border-outline/20 text-on-surface text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all">
+                        <input type="email" id="signup-email" autocomplete="email" required placeholder="name@example.com" class="w-full pl-10 pr-4 py-2.5 bg-surface-container-low rounded-xl border border-outline/20 text-on-surface text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all">
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-on-surface mb-1 uppercase tracking-wider">Phone Number (Optional)</label>
+                    <label for="signup-phone" class="block text-xs font-bold text-on-surface mb-1 uppercase tracking-wider">Phone Number (Optional)</label>
                     <div class="relative">
                         <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">call</span>
-                        <input type="tel" id="signup-phone" placeholder="+91 99789 99694" class="w-full pl-10 pr-4 py-2.5 bg-surface-container-low rounded-xl border border-outline/20 text-on-surface text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all">
+                        <input type="tel" id="signup-phone" autocomplete="tel" placeholder="+91 99789 99694" class="w-full pl-10 pr-4 py-2.5 bg-surface-container-low rounded-xl border border-outline/20 text-on-surface text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all">
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-on-surface mb-1 uppercase tracking-wider">Password</label>
+                    <label for="signup-password" class="block text-xs font-bold text-on-surface mb-1 uppercase tracking-wider">Password</label>
                     <div class="relative">
                         <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">lock</span>
-                        <input type="password" id="signup-password" required minlength="6" placeholder="At least 6 characters" class="w-full pl-10 pr-10 py-2.5 bg-surface-container-low rounded-xl border border-outline/20 text-on-surface text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all">
-                        <button type="button" onclick="togglePasswordVisibility('signup-password', this)" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface">
+                        <input type="password" id="signup-password" autocomplete="new-password" required minlength="6" placeholder="At least 6 characters" class="w-full pl-10 pr-10 py-2.5 bg-surface-container-low rounded-xl border border-outline/20 text-on-surface text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all">
+                        <button type="button" aria-label="Show password" onclick="togglePasswordVisibility('signup-password', this)" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface">
                             <span class="material-symbols-outlined text-[18px]">visibility</span>
                         </button>
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-on-surface mb-1 uppercase tracking-wider">Confirm Password</label>
+                    <label for="signup-confirm-password" class="block text-xs font-bold text-on-surface mb-1 uppercase tracking-wider">Confirm Password</label>
                     <div class="relative">
                         <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">lock_reset</span>
-                        <input type="password" id="signup-confirm-password" required minlength="6" placeholder="Repeat your password" class="w-full pl-10 pr-4 py-2.5 bg-surface-container-low rounded-xl border border-outline/20 text-on-surface text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all">
+                        <input type="password" id="signup-confirm-password" autocomplete="new-password" required minlength="6" placeholder="Repeat your password" class="w-full pl-10 pr-4 py-2.5 bg-surface-container-low rounded-xl border border-outline/20 text-on-surface text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all">
                     </div>
                 </div>
 
@@ -1506,32 +1484,10 @@
     <!-- ========================================== -->
     <!-- BOOK APPOINTMENT MODAL (scrolls to section) -->
     <!-- ========================================== -->
-    <div id="booking-modal" class="fixed inset-0 z-[200] hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fadeIn">
-        <div class="surface-card bg-surface w-full max-w-md rounded-3xl p-8 shadow-2xl relative border border-outline/20 text-center">
-            <button onclick="closeBookingModal()" class="absolute top-5 right-5 text-on-surface-variant hover:text-on-surface p-1 rounded-full hover:bg-surface-variant transition-colors">
-                <span class="material-symbols-outlined text-2xl">close</span>
-            </button>
-
-            <div class="w-14 h-14 rounded-2xl bg-primary/10 text-primary mx-auto flex items-center justify-center mb-4">
-                <span class="material-symbols-outlined text-3xl">calendar_month</span>
-            </div>
-            <h3 class="font-headline-md text-2xl font-bold text-on-surface mb-2">Book an Appointment</h3>
-            <p class="text-sm text-on-surface-variant mb-6 max-w-xs mx-auto">Schedule a free 1-on-1 career counseling session, campus tour, or demo class.</p>
-
-            <button onclick="closeBookingModal(); scrollToBookingSection();" class="w-full py-4 bg-primary text-white rounded-2xl font-bold text-base hover:bg-on-primary-container transition-all flex items-center justify-center gap-2 shadow-md hover:scale-[1.01] active:scale-[0.99]">
-                <span class="material-symbols-outlined text-xl">arrow_downward</span>
-                Go to Booking Form
-            </button>
-        </div>
-    </div>
-
-    <!-- ========================================== -->
-    <!-- MY APPOINTMENTS MODAL                      -->
-    <!-- ========================================== -->
-    <div id="my-appointments-modal" class="fixed inset-0 z-[200] hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fadeIn">
+    <div id="my-appointments-modal" role="dialog" aria-modal="true" aria-label="My appointments" tabindex="-1" class="fixed inset-0 z-[200] hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fadeIn">
         <div class="surface-card bg-surface w-full max-w-2xl rounded-3xl p-6 sm:p-8 shadow-2xl relative border border-outline/20 max-h-[90vh] flex flex-col">
             <!-- Close Button -->
-            <button onclick="closeMyAppointmentsModal()" class="absolute top-5 right-5 text-on-surface-variant hover:text-on-surface p-1 rounded-full hover:bg-surface-variant transition-colors">
+            <button onclick="closeMyAppointmentsModal()" aria-label="Close appointments" class="absolute top-5 right-5 text-on-surface-variant hover:text-on-surface p-1 rounded-full hover:bg-surface-variant transition-colors">
                 <span class="material-symbols-outlined text-2xl">close</span>
             </button>
 
@@ -1555,7 +1511,7 @@
                     <span class="material-symbols-outlined text-[16px]">add_circle</span>
                     Book New Appointment
                 </button>
-                <button onclick="closeMyAppointmentsModal()" class="px-5 py-2 rounded-xl bg-surface-variant text-on-surface font-semibold text-xs hover:bg-outline/20 transition-colors">
+                <button onclick="closeMyAppointmentsModal()" aria-label="Close appointments" class="px-5 py-2 rounded-xl bg-surface-variant text-on-surface font-semibold text-xs hover:bg-outline/20 transition-colors">
                     Close
                 </button>
             </div>
@@ -1827,9 +1783,11 @@
             modal.classList.add('flex');
             switchAuthTab(tab);
             hideAuthAlert();
+            SiteDialog.open(modal);
         }
 
         function closeAuthModal() {
+            SiteDialog.close();
             const modal = document.getElementById('auth-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
@@ -1844,6 +1802,8 @@
             const modalSubtitle = document.getElementById('auth-modal-subtitle');
 
             hideAuthAlert();
+            tabBtnSignin.setAttribute('aria-pressed', String(tab === 'signin'));
+            tabBtnSignup.setAttribute('aria-pressed', String(tab !== 'signin'));
 
             if (tab === 'signin') {
                 signinForm.classList.remove('hidden');
@@ -1868,9 +1828,11 @@
             if (input.type === 'password') {
                 input.type = 'text';
                 icon.textContent = 'visibility_off';
+                btn.setAttribute('aria-label', 'Hide password');
             } else {
                 input.type = 'password';
                 icon.textContent = 'visibility';
+                btn.setAttribute('aria-label', 'Show password');
             }
         }
 
@@ -2082,6 +2044,7 @@
 
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            SiteDialog.open(modal);
 
             const user = getCurrentUser();
             if (user) {
@@ -2219,6 +2182,7 @@
         }
 
         function closeMyAppointmentsModal() {
+            SiteDialog.close();
             const modal = document.getElementById('my-appointments-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
@@ -2399,7 +2363,7 @@
                 const isTodayPassed = (item.dateStr === todayStr && todayEnded);
 
                 return `
-                    <button type="button" onclick="selectDatePill('${item.dateStr}')"
+                    <button type="button" onclick="selectDatePill('${item.dateStr}')" aria-pressed="${isSelected}"
                         class="flex-shrink-0 flex flex-col items-center justify-center px-3.5 py-2.5 rounded-2xl transition-all cursor-pointer min-w-[70px] text-center
                         ${isSelected 
                             ? 'bg-primary text-white shadow-md border-2 border-primary scale-[1.02] ring-2 ring-primary/20' 
@@ -2438,7 +2402,12 @@
             loadSlotAvailability(selectedBookingDate);
         }
 
+        let availabilityRequest = 0;
         async function loadSlotAvailability(dateStr) {
+            const requestId = ++availabilityRequest;
+            cachedSlotAvailability = [];
+            selectedTimeSlot = null;
+            document.getElementById('appt-time').value = '';
             const container = document.getElementById('appt-time-slots');
             const summaryEl = document.getElementById('appt-slots-summary');
             if (!container) return;
@@ -2482,36 +2451,20 @@
             `;
 
             try {
-                const res = await fetch(`${API_URL}/appointments/availability?date=${dateStr}`);
+                const res = await fetch(`${API_URL}/appointments/availability?date=${dateStr}`, { signal: AbortSignal.timeout(10000) });
                 const data = await res.json();
+                if (requestId !== availabilityRequest) return;
 
-                if (!res.ok || !data.success) {
-                    showApptAlert('error', 'Availability Notice', data.error || 'Could not fetch time slots for this date.');
-                    container.innerHTML = `
-                        <div class="col-span-full p-4 text-center rounded-2xl bg-error/10 border border-error/20 text-error text-xs">
-                            ${data.error || 'Unavailable for booking'}
-                        </div>
-                    `;
-                    if (summaryEl) summaryEl.textContent = 'Unavailable';
-                    return;
-                }
+                if (!res.ok || !data.success) throw new Error('Availability service unavailable');
 
                 cachedSlotAvailability = data.timeSlots || data.slots || [];
                 renderSlotsUI();
             } catch (err) {
-                console.warn('Slot availability fetch failed, using fallback slots:', err);
-                cachedSlotAvailability = [
-                    { slot: '10:00 AM', capacity: 3, booked: 0, available: 3, isFullyBooked: false, label: '' },
-                    { slot: '11:00 AM', capacity: 3, booked: 0, available: 3, isFullyBooked: false, label: '' },
-                    { slot: '12:00 PM', capacity: 3, booked: 0, available: 3, isFullyBooked: false, label: '' },
-                    { slot: '02:00 PM', capacity: 3, booked: 0, available: 3, isFullyBooked: false, label: '' },
-                    { slot: '03:00 PM', capacity: 3, booked: 0, available: 3, isFullyBooked: false, label: '' },
-                    { slot: '04:00 PM', capacity: 3, booked: 0, available: 3, isFullyBooked: false, label: '' },
-                    { slot: '05:00 PM', capacity: 3, booked: 0, available: 3, isFullyBooked: false, label: '' },
-                    { slot: '06:00 PM', capacity: 3, booked: 0, available: 3, isFullyBooked: false, label: '' },
-                    { slot: '07:00 PM', capacity: 3, booked: 0, available: 3, isFullyBooked: false, label: '' }
-                ];
-                renderSlotsUI();
+                if (requestId !== availabilityRequest) return;
+                cachedSlotAvailability = [];
+                if (summaryEl) summaryEl.textContent = 'Availability could not be loaded';
+                container.innerHTML = '<div class="col-span-full course-advice" role="status"><p>We could not check available times. Please try again or call our team at <a href="tel:+919978999694">+91 9978999694</a>.</p><button type="button" class="btn-secondary" onclick="loadSlotAvailability(selectedBookingDate)">Retry availability</button></div>';
+
             }
         }
 
@@ -2571,7 +2524,7 @@
                 const isOnlyOneLeft = (item.available === 1);
 
                 return `
-                    <button type="button" onclick="selectSlot('${item.slot}')"
+                    <button type="button" onclick="selectSlot('${item.slot}')" aria-pressed="${isSelected}"
                         class="flex flex-col items-center justify-center p-3 sm:p-3.5 rounded-2xl transition-all cursor-pointer text-center
                         ${isSelected 
                             ? 'bg-primary text-white border-2 border-primary shadow-md scale-[1.02] ring-2 ring-primary/20' 
@@ -2593,7 +2546,7 @@
 
         function selectSlot(slot) {
             const slotData = cachedSlotAvailability.find(s => s.slot === slot);
-            if (slotData && (slotData.isFullyBooked || slotData.available <= 0)) {
+            if (!slotData || slotData.isFullyBooked || slotData.available <= 0) {
                 showApptAlert('warning', 'Slot Unavailable', 'This time slot has reached its maximum capacity of 3 students. Please pick another slot.');
                 return;
             }

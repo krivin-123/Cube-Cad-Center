@@ -41,8 +41,11 @@
         }
     </style>
 
+    <link rel="stylesheet" href="/assets/css/ux.css?v=20261120">
+    <script defer src="/assets/js/ux.js?v=20261120"></script>
 </head>
 <body class="bg-background antialiased text-on-surface flex flex-col min-h-screen">
+<a class="skip-link" href="#main-content">Skip to content</a>
 <!-- Preloader -->
     <!-- Top Navigation -->
     <header class="w-full bg-surface/90 backdrop-blur-md border-b border-outline/20 sticky top-0 z-50">
@@ -52,12 +55,12 @@
                 <div class="font-headline-md text-xl font-bold text-on-surface tracking-tight">Cube Cad Center</div>
             </a>
             <a href="explore" class="font-button text-sm font-semibold text-primary hover:text-primary-container transition-colors flex items-center gap-1">
-                <span class="material-symbols-outlined text-[18px]">arrow_back</span> Back to Catalog
+                 Back to Catalog
             </a>
         </div>
     </header>
 
-    <main class="flex-grow">
+    <main id="main-content" class="flex-grow">
         <!-- Hero Section -->
         <section class="bg-surface-container-highest py-20 px-6 md:px-12 blueprint-grid relative border-b border-outline/20">
             <div class="max-w-7xl mx-auto relative z-10">
@@ -109,7 +112,7 @@
         </div>
         
             
-        <div class="mt-12 pt-8 border-t border-outline/20 flex justify-center">
+        <div class="course-advice"><h3>Plan your next step</h3><p>Talk to our team about course duration, fees, upcoming batches and the right software for your goals.</p>
             <a href="/#book-appointment" class="btn-primary inline-flex items-center gap-2 text-base px-8 py-3.5 shadow-md">
                 <span class="material-symbols-outlined text-xl">calendar_month</span>
                 <span>Book an Appointment</span>
@@ -150,7 +153,7 @@
                 </ul>
             </div>
         </div>
-    </footer>
+    <div class="footer-legal max-w-7xl mx-auto px-8 mt-8"><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a></div></footer>
 <script>
         // High-performance native scroll animations using IntersectionObserver
         document.addEventListener('DOMContentLoaded', () => {

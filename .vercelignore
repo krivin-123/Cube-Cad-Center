@@ -1,0 +1,31 @@
+# Dependencies
+node_modules
+
+# Local SQLite databases & backups
+*.sqlite*
+*.sqlite3
+*.db
+*.bak
+*export*.json
+.env*
+!public/
+
+# Python development and automation scripts
+*.py
+client_images.txt
+client_text.txt
+courses_clean.txt
+courses_output.txt
+
+# Test suites
+test_*.js
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+.git
+screenshots/
+*.zip

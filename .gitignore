@@ -23,7 +23,6 @@ database_export.json
 
 # Vercel & build artifacts
 .vercel/
-.vercelignore
 
 # Logs
 *.log

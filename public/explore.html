@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block">
     <link rel="preload" href="assets/css/tailwind.min.css" as="style">
     <link rel="stylesheet" href="assets/css/tailwind.min.css">
-    
+
     <style>
         body {
             background-color: #F5F5F7;
@@ -29,7 +29,7 @@
             border: 1px solid #E2E2E5;
             transition: all 0.3s ease;
         }
-        
+
         .surface-card:hover {
             border: 2px solid #1A1A1B;
             margin: -1px;
@@ -48,8 +48,11 @@
         }
     </style>
 
+    <link rel="stylesheet" href="/assets/css/ux.css?v=20261120">
+    <script defer src="/assets/js/ux.js?v=20261120"></script>
 </head>
 <body class="bg-background antialiased text-on-surface flex flex-col min-h-screen">
+<a class="skip-link" href="#main-content">Skip to content</a>
 <!-- Preloader -->
     <!-- Top Navigation -->
     <header class="w-full bg-surface/90 backdrop-blur-md border-b border-outline/20 sticky top-0 z-50">
@@ -60,7 +63,7 @@
             </a>
             <div class="flex items-center gap-4">
                 <a href="/" class="font-button text-sm font-semibold text-on-surface-variant hover:text-primary transition-colors flex items-center gap-1">
-                    <span class="material-symbols-outlined text-[18px]">arrow_back</span> Back to Home
+                     Back to Home
                 </a>
                 <a href="/#book-appointment" class="px-4 py-2 rounded-full bg-primary text-white font-semibold text-xs tracking-wide flex items-center gap-1.5 hover:bg-on-primary-container shadow-sm transition-all hover:scale-105 active:scale-95 no-underline">
                     <span class="material-symbols-outlined text-[16px]">calendar_month</span>
@@ -70,7 +73,7 @@
         </div>
     </header>
 
-    <main class="flex-grow">
+    <main id="main-content" class="flex-grow">
         <!-- Hero Section -->
         <section class="bg-surface-container-highest py-20 px-6 md:px-12 blueprint-grid relative border-b border-outline/20">
             <div class="max-w-7xl mx-auto relative z-10 text-center">
@@ -83,12 +86,12 @@
         <!-- Course Listings Grid -->
         <section class="max-w-7xl mx-auto px-6 md:px-12 py-16">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                
+
                 <!-- Architectural & Interior Design -->
                 <a href="syllabus-architectural" class="surface-card p-8 md:p-12 border-t-4 border-t-primary flex flex-col h-full group hover:shadow-xl transition-all">
                     <div class="flex items-center justify-between mb-4">
                         <span class="material-symbols-outlined text-primary text-4xl" style="font-variation-settings: 'FILL' 1;">architecture</span>
-                        <span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors">arrow_forward</span>
+
                     </div>
                     <h2 class="font-headline-lg text-3xl text-on-surface mb-2">Architectural & Interior Design</h2>
                     <h3 class="font-label-caps text-xs tracking-widest text-primary mb-4 uppercase font-semibold">AutoCAD • Revit • SketchUp • V-Ray & Lumion • 3ds Max</h3>
@@ -101,7 +104,7 @@
                         <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[16px]">check_circle</span> 3ds Max – Advanced Interior Modeling & Lighting</li>
                     </ul>
                     <div class="inline-flex items-center font-button font-bold text-primary group-hover:underline mt-auto">
-                        View Architectural Syllabus &rarr;
+                        View Architectural Syllabus
                     </div>
                 </a>
 
@@ -109,7 +112,7 @@
                 <a href="syllabus-structural" class="surface-card p-8 md:p-12 border-t-4 border-t-primary flex flex-col h-full group hover:shadow-xl transition-all">
                     <div class="flex items-center justify-between mb-4">
                         <span class="material-symbols-outlined text-primary text-4xl" style="font-variation-settings: 'FILL' 1;">engineering</span>
-                        <span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors">arrow_forward</span>
+
                     </div>
                     <h2 class="font-headline-lg text-3xl text-on-surface mb-2">Structural & Civil Engineering</h2>
                     <h3 class="font-label-caps text-xs tracking-widest text-primary mb-4 uppercase font-semibold">Revit Structure • ETABS & STAAD.Pro • Navisworks • MS Project</h3>
@@ -121,7 +124,7 @@
                         <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[16px]">check_circle</span> MS Project & BIM – Project Planning & Management</li>
                     </ul>
                     <div class="inline-flex items-center font-button font-bold text-primary group-hover:underline mt-auto">
-                        View Structural Syllabus &rarr;
+                        View Structural Syllabus
                     </div>
                 </a>
 
@@ -129,7 +132,7 @@
                 <a href="syllabus-mechanical" class="surface-card p-8 md:p-12 border-t-4 border-t-primary flex flex-col h-full group hover:shadow-xl transition-all">
                     <div class="flex items-center justify-between mb-4">
                         <span class="material-symbols-outlined text-primary text-4xl" style="font-variation-settings: 'FILL' 1;">settings</span>
-                        <span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors">arrow_forward</span>
+
                     </div>
                     <h2 class="font-headline-lg text-3xl text-on-surface mb-2">Mechanical & Product Design</h2>
                     <h3 class="font-label-caps text-xs tracking-widest text-primary mb-4 uppercase font-semibold">AutoCAD Mech • SolidWorks • Creo • CATIA • NX • ANSYS • GD&T</h3>
@@ -142,7 +145,7 @@
                         <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[16px]">check_circle</span> GD&T & Reverse Engineering – Precision ASME Y14.5</li>
                     </ul>
                     <div class="inline-flex items-center font-button font-bold text-primary group-hover:underline mt-auto">
-                        View Mechanical Syllabus &rarr;
+                        View Mechanical Syllabus
                     </div>
                 </a>
 
@@ -150,7 +153,7 @@
                 <a href="syllabus-mep" class="surface-card p-8 md:p-12 border-t-4 border-t-primary flex flex-col h-full group hover:shadow-xl transition-all">
                     <div class="flex items-center justify-between mb-4">
                         <span class="material-symbols-outlined text-primary text-4xl" style="font-variation-settings: 'FILL' 1;">hvac</span>
-                        <span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors">arrow_forward</span>
+
                     </div>
                     <h2 class="font-headline-lg text-3xl text-on-surface mb-2">HVAC & MEPF Design</h2>
                     <h3 class="font-label-caps text-xs tracking-widest text-primary mb-4 uppercase font-semibold">Revit MEP • Navisworks • HVAC Design & Calculations</h3>
@@ -161,7 +164,7 @@
                         <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[16px]">check_circle</span> HVAC Design – Load Calculations (HAP), Duct Sizing & ASHRAE</li>
                     </ul>
                     <div class="inline-flex items-center font-button font-bold text-primary group-hover:underline mt-auto">
-                        View MEP Syllabus &rarr;
+                        View MEP Syllabus
                     </div>
                 </a>
 
@@ -200,7 +203,7 @@
                 </ul>
             </div>
         </div>
-    </footer>
+    <div class="footer-legal max-w-7xl mx-auto px-8 mt-8"><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a></div></footer>
 <script>
         // High-performance native scroll animations using IntersectionObserver
         document.addEventListener('DOMContentLoaded', () => {
