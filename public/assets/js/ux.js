@@ -49,6 +49,16 @@ window.SiteDialog = (() => {
 })();
 
 document.addEventListener('DOMContentLoaded', () => {
+    const programMenus = [...document.querySelectorAll('.program-menu')];
+    document.addEventListener('click', event => {
+        programMenus.forEach(menu => { if (!menu.contains(event.target)) menu.open = false; });
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') return;
+        programMenus.forEach(menu => {
+            if (menu.open) { menu.open = false; menu.querySelector('summary').focus(); }
+        });
+    });
     document.querySelectorAll('.material-symbols-outlined').forEach(icon => icon.setAttribute('aria-hidden', 'true'));
     const menu = document.getElementById('mobile-menu');
     const toggle = document.getElementById('mobile-menu-btn');

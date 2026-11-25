@@ -7,8 +7,8 @@
     "start": "node server.js",
     "test": "echo \"Error: no test specified\" && exit 1",
     "security": "node security-check.js",
-    "build": "node scripts/check-frontend.cjs",
-    "test:frontend": "node scripts/check-frontend.cjs && node --test scripts/booking-ui.test.cjs",
+    "build": "node scripts/build-programs.cjs && node scripts/check-frontend.cjs",
+    "test:frontend": "npm run build && node --test scripts/booking-ui.test.cjs",
     "preview": "node scripts/preview.cjs"
   },
   "engines": {

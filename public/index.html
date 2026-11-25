@@ -217,10 +217,9 @@
         </a>
 
         <div class="nav-pill rounded-full px-5 py-2 hidden md:flex items-center gap-5">
-            <a class="font-nav-label text-sm text-on-surface-variant hover:text-primary transition-colors font-medium flex items-center gap-1.5 no-underline" href="#courses">
-                <span class="material-symbols-outlined text-[17px]">school</span>
-                Explore Courses
-            </a>
+<!-- program-menu:start -->
+<details class="program-menu"><summary>Programs <span aria-hidden="true">⌄</span></summary><div class="program-menu-panel"><a href="/explore" class="program-menu-all">Explore all programs</a><a href="/syllabus-architectural">Architectural Design<span>4 courses</span></a><a href="/syllabus-interior">Interior Design<span>6 courses</span></a><a href="/syllabus-structural">Building Information Modeling (BIM)<span>8 courses</span></a><a href="/syllabus-mechanical">Mechanical Design<span>9 courses</span></a><a href="/syllabus-mep">HVAC / MEP Design<span>3 courses</span></a></div></details>
+<!-- program-menu:end -->
             <a class="font-nav-label text-sm text-on-surface-variant hover:text-primary transition-colors font-medium no-underline" href="#about">About</a>
             <a class="font-nav-label text-sm text-on-surface-variant hover:text-primary transition-colors font-medium no-underline" href="#why-choose-us">Why Us</a>
             <a class="font-nav-label text-sm text-on-surface-variant hover:text-primary transition-colors font-medium no-underline" href="#faq">FAQ</a>
@@ -286,10 +285,9 @@
         </div>
 
         <div id="mobile-menu" class="hidden md:hidden absolute top-16 left-0 w-full bg-white/95 backdrop-blur-md border border-neutral-200 flex-col items-center py-6 px-4 gap-3.5 shadow-xl rounded-2xl transition-all">
-            <a href="#courses" class="font-headline-md text-base text-on-surface hover:text-primary transition-colors mobile-link flex items-center gap-2 no-underline">
-                <span class="material-symbols-outlined text-primary text-xl">school</span>
-                Explore Courses
-            </a>
+<!-- mobile-programs:start -->
+<details class="mobile-program-list"><summary>Programs</summary><a class="mobile-link" href="/syllabus-architectural">Architectural Design</a><a class="mobile-link" href="/syllabus-interior">Interior Design</a><a class="mobile-link" href="/syllabus-structural">Building Information Modeling (BIM)</a><a class="mobile-link" href="/syllabus-mechanical">Mechanical Design</a><a class="mobile-link" href="/syllabus-mep">HVAC / MEP Design</a><a href="/explore">Explore all programs</a></details>
+<!-- mobile-programs:end -->
             <a href="#about" class="font-headline-md text-base text-on-surface hover:text-primary transition-colors mobile-link no-underline">About Us</a>
             <a href="#why-choose-us" class="font-headline-md text-base text-on-surface hover:text-primary transition-colors mobile-link no-underline">Why Choose Us</a>
             <a href="#faq" class="font-headline-md text-base text-on-surface hover:text-primary transition-colors mobile-link no-underline">FAQ</a>
@@ -370,7 +368,7 @@
                 <span class="font-label-caps text-xs sm:text-sm text-on-surface-variant uppercase tracking-wider">Students Trained</span>
             </div>
             <div class="flex flex-col items-center">
-                <span class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-primary mb-1">17</span>
+                <span class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-primary mb-1">5</span>
                 <span class="font-label-caps text-xs sm:text-sm text-on-surface-variant uppercase tracking-wider">Programs</span>
             </div>
             <div class="flex flex-col items-center">
@@ -388,116 +386,34 @@
     <section id="courses" class="py-20 md:py-24 max-w-7xl mx-auto px-4 sm:px-6 scroll-mt-24">
         <div class="text-center mb-12 max-w-3xl mx-auto">
             <div class="chip mb-3 inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-[15px]">school</span> EXPLORE OUR COURSES</div>
-            <h2 class="font-headline-xl text-3xl sm:text-4xl md:text-5xl text-on-surface mb-4 font-bold tracking-tight">Explore Industry-Ready CAD, BIM &amp; Engineering Programs</h2>
-            <p class="font-body-lg text-base sm:text-lg text-on-surface-variant mb-6 leading-relaxed">Master the exact software suites, drafting standards, and simulation workflows demanded by top architecture, engineering, and manufacturing firms worldwide.</p>
+            <h2 class="font-headline-xl text-3xl sm:text-4xl md:text-5xl text-on-surface mb-4 font-bold tracking-tight">Find the program for your next step</h2>
+            <p class="font-body-lg text-base sm:text-lg text-on-surface-variant mb-6 leading-relaxed">Explore three featured paths. Each program brings together the software courses and practical topics for your field.</p>
             <div class="flex items-center justify-center gap-3">
                 <a href="explore" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary/10 hover:bg-primary text-primary hover:text-white font-bold text-xs uppercase tracking-wider transition-all duration-200 border border-primary/20 no-underline">
                     <span class="material-symbols-outlined text-[17px]">menu_book</span>
-                    Browse all 4 disciplines
+                    Browse all 5 programs
                 </a>
             </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="course-grid">
-            <!-- Course Card 1: AutoCAD -->
-            <div class="course-card surface-card flex flex-col rounded-2xl overflow-hidden group transition-all duration-300" data-category="architecture">
-                <div class="h-52 overflow-hidden relative">
-                    <picture class="w-full h-full block">
-    <source srcset="assets/images/architectural_render.webp" type="image/webp">
-    <img src="assets/images/architectural_render.jpg" alt="AutoCAD" width="400" height="208" loading="lazy" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" decoding="async">
-</picture>
-                    <div class="absolute top-4 left-4 bg-surface/90 backdrop-blur text-xs font-bold px-3 py-1 rounded-full text-on-surface border border-outline/20">Architectural & Interior</div>
-                    <div class="absolute top-4 right-4 bg-primary text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm">Beginner Friendly</div>
-                </div>
-                <div class="p-6 flex-grow flex flex-col">
-                    <h3 class="text-2xl font-bold text-on-surface mb-1 group-hover:text-primary transition-colors">AutoCAD</h3>
-                    <p class="text-primary text-xs font-semibold uppercase tracking-wider mb-2.5">Architectural Plans & Layouts</p>
-                    <p class="text-on-surface-variant mb-5 text-sm leading-relaxed">2D & 3D drafting for architectural plans, elevations, sections & construction layouts.</p>
-                    <div class="mb-6">
-                        <p class="text-xs font-bold text-on-surface uppercase tracking-wider mb-2.5">Key Highlights:</p>
-                        <ul class="text-sm text-on-surface-variant space-y-1.5">
-                            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[16px]">check_circle</span> 2D Architectural Drafting & Detailing</li>
-                            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[16px]">check_circle</span> 3D Isometric Views & Modeling</li>
-                            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[16px]">check_circle</span> Floor Plans & Section Detailing</li>
-                            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[16px]">check_circle</span> Sheet Layouts & Plotting Standards</li>
-                        </ul>
-                    </div>
-                    <div class="mt-auto">
-                        <a href="syllabus-architectural#autocad" class="w-full py-2.5 rounded-full border border-primary text-primary font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all hover:bg-primary hover:text-white no-underline">Explore Syllabus </a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Course Card 2: Revit Architecture -->
-            <div class="course-card surface-card flex flex-col rounded-2xl overflow-hidden group transition-all duration-300" data-category="architecture">
-                <div class="h-52 overflow-hidden relative">
-                    <picture class="w-full h-full block">
-    <source srcset="assets/images/architecture_hero.webp" type="image/webp">
-    <img src="assets/images/architecture_hero.jpg" alt="Revit Architecture" width="400" height="208" loading="lazy" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" decoding="async">
-</picture>
-                    <div class="absolute top-4 left-4 bg-surface/90 backdrop-blur text-xs font-bold px-3 py-1 rounded-full text-on-surface border border-outline/20">Architectural & Interior</div>
-                    <div class="absolute top-4 right-4 bg-primary text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm">Intermediate</div>
-                </div>
-                <div class="p-6 flex-grow flex flex-col">
-                    <h3 class="text-2xl font-bold text-on-surface mb-1 group-hover:text-primary transition-colors">Revit Architecture</h3>
-                    <p class="text-primary text-xs font-semibold uppercase tracking-wider mb-2.5">BIM Building Design</p>
-                    <p class="text-on-surface-variant mb-5 text-sm leading-relaxed">BIM-based building design, parametric modeling & comprehensive construction documentation.</p>
-                    <div class="mb-6">
-                        <p class="text-xs font-bold text-on-surface uppercase tracking-wider mb-2.5">Key Highlights:</p>
-                        <ul class="text-sm text-on-surface-variant space-y-1.5">
-                            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[16px]">check_circle</span> BIM Modeling Fundamentals</li>
-                            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[16px]">check_circle</span> Parametric Family Creation</li>
-                            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[16px]">check_circle</span> Construction Documentation & Sheets</li>
-                            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[16px]">check_circle</span> Material Schedules & BOQ</li>
-                        </ul>
-                    </div>
-                    <div class="mt-auto">
-                        <a href="syllabus-architectural#revit" class="w-full py-2.5 rounded-full border border-primary text-primary font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all hover:bg-primary hover:text-white no-underline">Explore Syllabus </a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Course Card 3: SketchUp & Interior Design -->
-            <div class="course-card surface-card flex flex-col rounded-2xl overflow-hidden group transition-all duration-300" data-category="architecture">
-                <div class="h-52 overflow-hidden relative">
-                    <picture class="w-full h-full block">
-    <source srcset="assets/images/interior_design.webp" type="image/webp">
-    <img src="assets/images/interior_design.jpg" alt="SketchUp & Interior 3D" width="400" height="208" loading="lazy" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" decoding="async">
-</picture>
-                    <div class="absolute top-4 left-4 bg-surface/90 backdrop-blur text-xs font-bold px-3 py-1 rounded-full text-on-surface border border-outline/20">Architectural & Interior</div>
-                    <div class="absolute top-4 right-4 bg-primary text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm">Beginner to Advanced</div>
-                </div>
-                <div class="p-6 flex-grow flex flex-col">
-                    <h3 class="text-2xl font-bold text-on-surface mb-1 group-hover:text-primary transition-colors">SketchUp & Interior Design</h3>
-                    <p class="text-primary text-xs font-semibold uppercase tracking-wider mb-2.5">3D Architectural & Interior Modeling</p>
-                    <p class="text-on-surface-variant mb-5 text-sm leading-relaxed">3D modeling for architecture & interior design, rapid concept massing & client presentations.</p>
-                    <div class="mb-6">
-                        <p class="text-xs font-bold text-on-surface uppercase tracking-wider mb-2.5">Key Highlights:</p>
-                        <ul class="text-sm text-on-surface-variant space-y-1.5">
-                            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[16px]">check_circle</span> Rapid 3D Form Generation & Massing</li>
-                            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[16px]">check_circle</span> Interior Space Planning & Detailing</li>
-                            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[16px]">check_circle</span> Materials, Textures & Realistic Styles</li>
-                            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[16px]">check_circle</span> Client Walkthroughs & Renders</li>
-                        </ul>
-                    </div>
-                    <div class="mt-auto">
-                        <a href="syllabus-architectural#sketchup" class="w-full py-2.5 rounded-full border border-primary text-primary font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all hover:bg-primary hover:text-white no-underline">Explore Syllabus </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- View All Programs Callout -->
-        <div class="mt-12 text-center flex flex-col sm:flex-row items-center justify-center gap-4">
-            <a href="explore" class="btn-primary inline-flex items-center gap-2 text-sm sm:text-base">
-                <span class="material-symbols-outlined text-[18px]">menu_book</span>
-                View All Programs
-            </a>
-            <a href="#book-appointment" class="btn-secondary inline-flex items-center gap-2 text-sm sm:text-base">
-                <span class="material-symbols-outlined text-[18px]">calendar_month</span>
-                Book Counseling Session
-            </a>
-        </div>
+<!-- featured-programs:start -->
+<div class="program-grid" id="course-grid"><article class="program-card" data-program="architectural">
+      <img class="program-image" src="/assets/images/architectural_render.webp" alt="" width="600" height="320" loading="lazy">
+      <div class="program-card-body"><span class="program-count">4 courses</span><h3>Architectural Design</h3><p>Turn building concepts into technical drawings, BIM models and realistic visual presentations.</p>
+      <h4>Courses covered</h4><p class="program-software">AutoCAD · Revit Architecture · SketchUp · V-Ray</p>
+      <h4>Key topics</h4><ul><li>Plans, elevations and sections</li><li>Parametric building models</li><li>Rendering and walkthroughs</li></ul><a class="btn-secondary" href="/syllabus-architectural" aria-label="Explore Architectural Design courses">Explore program</a></div></article>
+<article class="program-card" data-program="mechanical">
+      <div class="program-image program-illustration" aria-hidden="true"><span class="material-symbols-outlined">precision_manufacturing</span><span>DESIGN · MODEL · ANALYZE</span></div>
+      <div class="program-card-body"><span class="program-count">9 courses</span><h3>Mechanical Design</h3><p>Explore component and product design, assemblies, manufacturing and engineering analysis.</p>
+      <h4>Courses covered</h4><p class="program-software">AutoCAD · SolidWorks · Creo · NX CAD CAM · Inventor · Fusion 360 · CATIA · ANSYS · GD&amp;T</p>
+      <h4>Key topics</h4><ul><li>Parametric parts and assemblies</li><li>Product and manufacturing workflows</li><li>Simulation and dimensional tolerances</li></ul><a class="btn-secondary" href="/syllabus-mechanical" aria-label="Explore Mechanical Design courses">Explore program</a></div></article>
+<article class="program-card" data-program="structural">
+      <img class="program-image" src="/assets/images/architecture_hero.webp" alt="" width="600" height="320" loading="lazy">
+      <div class="program-card-body"><span class="program-count">8 courses</span><h3>Building Information Modeling (BIM)</h3><p>Connect building design, structural analysis, MEP coordination and project planning.</p>
+      <h4>Courses covered</h4><p class="program-software">AutoCAD · Revit Architecture · Revit Structure · Revit MEP · ETABS · STAAD.Pro · Navisworks · MS Project</p>
+      <h4>Key topics</h4><ul><li>Architectural, structural and MEP models</li><li>Clash detection and 4D simulation</li><li>Structural analysis and scheduling</li></ul><a class="btn-secondary" href="/syllabus-structural" aria-label="Explore Building Information Modeling (BIM) courses">Explore program</a></div></article></div>
+<!-- featured-programs:end -->
+<div class="program-catalog-link"><a href="/explore" class="btn-primary">View all 5 programs</a><p>Also explore Interior Design and HVAC / MEP Design.</p></div>
     </section>
 
     <!-- 5. Why Choose Us -->
@@ -988,12 +904,10 @@
                 <div>
                     <h3 class="font-bold text-on-surface mb-6 uppercase tracking-wider text-sm">Programs</h3>
                     <ul class="space-y-4 text-sm text-on-surface-variant">
-                        <li><a href="syllabus-architectural" class="hover:text-primary transition-colors">Architectural & Interior Design</a></li>
-                        <li><a href="syllabus-structural" class="hover:text-primary transition-colors">Structural & Civil Engineering</a></li>
-                        <li><a href="syllabus-mechanical" class="hover:text-primary transition-colors">Mechanical & Product Design</a></li>
-                        <li><a href="syllabus-mep" class="hover:text-primary transition-colors">HVAC & MEPF Engineering</a></li>
-                        <li><a href="explore" class="hover:text-primary transition-colors font-semibold text-primary">View All Programs</a></li>
-                    </ul>
+                        <!-- footer-programs:start -->
+<li><a href="/syllabus-architectural">Architectural Design</a></li><li><a href="/syllabus-interior">Interior Design</a></li><li><a href="/syllabus-structural">Building Information Modeling (BIM)</a></li><li><a href="/syllabus-mechanical">Mechanical Design</a></li><li><a href="/syllabus-mep">HVAC / MEP Design</a></li><li><a href="/explore">View all programs</a></li>
+<!-- footer-programs:end -->
+</ul>
                 </div>
 
                 <!-- Column 3: Company -->

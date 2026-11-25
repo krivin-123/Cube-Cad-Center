@@ -61,7 +61,9 @@
                 <picture><source srcset="assets/images/logo.webp" type="image/webp"><img src="assets/images/logo.png" alt="Cube Cad Center" width="36" height="36" class="h-9 w-9 object-contain rounded-full shadow-sm"></picture>
                 <div class="font-headline-md text-xl font-bold text-on-surface tracking-tight">Cube Cad Center</div>
             </a>
-            <div class="flex items-center gap-4">
+            <div class="flex items-center gap-4"><!-- program-menu:start -->
+<details class="program-menu"><summary>Programs <span aria-hidden="true">⌄</span></summary><div class="program-menu-panel"><a href="/explore" class="program-menu-all">Explore all programs</a><a href="/syllabus-architectural">Architectural Design<span>4 courses</span></a><a href="/syllabus-interior">Interior Design<span>6 courses</span></a><a href="/syllabus-structural">Building Information Modeling (BIM)<span>8 courses</span></a><a href="/syllabus-mechanical">Mechanical Design<span>9 courses</span></a><a href="/syllabus-mep">HVAC / MEP Design<span>3 courses</span></a></div></details>
+<!-- program-menu:end -->
                 <a href="/" class="font-button text-sm font-semibold text-on-surface-variant hover:text-primary transition-colors flex items-center gap-1">
                      Back to Home
                 </a>
@@ -74,103 +76,35 @@
     </header>
 
     <main id="main-content" class="flex-grow">
-        <!-- Hero Section -->
-        <section class="bg-surface-container-highest py-20 px-6 md:px-12 blueprint-grid relative border-b border-outline/20">
-            <div class="max-w-7xl mx-auto relative z-10 text-center">
-                <span class="inline-block bg-primary text-on-primary font-label-caps text-xs px-3 py-1 mb-4 rounded-sm tracking-widest">COURSE CATALOG</span>
-                <h1 class="font-headline-xl text-5xl md:text-6xl font-extrabold text-on-surface mb-6">Explore Our Disciplines</h1>
-                <p class="font-body-lg text-lg text-on-surface-variant max-w-2xl mx-auto">Select a discipline below to view the detailed syllabus, core modules, and career paths.</p>
-            </div>
-        </section>
-
-        <!-- Course Listings Grid -->
-        <section class="max-w-7xl mx-auto px-6 md:px-12 py-16">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-
-                <!-- Architectural & Interior Design -->
-                <a href="syllabus-architectural" class="surface-card p-8 md:p-12 border-t-4 border-t-primary flex flex-col h-full group hover:shadow-xl transition-all">
-                    <div class="flex items-center justify-between mb-4">
-                        <span class="material-symbols-outlined text-primary text-4xl" style="font-variation-settings: 'FILL' 1;">architecture</span>
-
-                    </div>
-                    <h2 class="font-headline-lg text-3xl text-on-surface mb-2">Architectural & Interior Design</h2>
-                    <h3 class="font-label-caps text-xs tracking-widest text-primary mb-4 uppercase font-semibold">AutoCAD • Revit • SketchUp • V-Ray & Lumion • 3ds Max</h3>
-                    <p class="font-body-md text-on-surface-variant mb-6">Master 2D/3D architectural drafting, BIM documentation, spatial planning, and high-end photorealistic rendering.</p>
-                    <ul class="text-sm text-on-surface-variant space-y-2 mb-8 flex-grow">
-                        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[16px]">check_circle</span> AutoCAD – 2D & 3D Drafting & Layouts</li>
-                        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[16px]">check_circle</span> Revit Architecture – BIM Design & Documentation</li>
-                        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[16px]">check_circle</span> SketchUp – 3D Interior & Architectural Modeling</li>
-                        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[16px]">check_circle</span> V-Ray & Lumion – Photorealistic Visualizations</li>
-                        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[16px]">check_circle</span> 3ds Max – Advanced Interior Modeling & Lighting</li>
-                    </ul>
-                    <div class="inline-flex items-center font-button font-bold text-primary group-hover:underline mt-auto">
-                        View Architectural Syllabus
-                    </div>
-                </a>
-
-                <!-- Structural & Civil Engineering -->
-                <a href="syllabus-structural" class="surface-card p-8 md:p-12 border-t-4 border-t-primary flex flex-col h-full group hover:shadow-xl transition-all">
-                    <div class="flex items-center justify-between mb-4">
-                        <span class="material-symbols-outlined text-primary text-4xl" style="font-variation-settings: 'FILL' 1;">engineering</span>
-
-                    </div>
-                    <h2 class="font-headline-lg text-3xl text-on-surface mb-2">Structural & Civil Engineering</h2>
-                    <h3 class="font-label-caps text-xs tracking-widest text-primary mb-4 uppercase font-semibold">Revit Structure • ETABS & STAAD.Pro • Navisworks • MS Project</h3>
-                    <p class="font-body-md text-on-surface-variant mb-6">Advanced structural framing, finite element analysis, code compliance, clash auditing, and 4D/5D project scheduling.</p>
-                    <ul class="text-sm text-on-surface-variant space-y-2 mb-8 flex-grow">
-                        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[16px]">check_circle</span> Revit Structure – BIM Structural Modeling & Rebar</li>
-                        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[16px]">check_circle</span> ETABS & STAAD.Pro – Building Analysis & Seismic Design</li>
-                        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[16px]">check_circle</span> Navisworks – Clash Detection & 4D Simulation</li>
-                        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[16px]">check_circle</span> MS Project & BIM – Project Planning & Management</li>
-                    </ul>
-                    <div class="inline-flex items-center font-button font-bold text-primary group-hover:underline mt-auto">
-                        View Structural Syllabus
-                    </div>
-                </a>
-
-                <!-- Mechanical & Product Design -->
-                <a href="syllabus-mechanical" class="surface-card p-8 md:p-12 border-t-4 border-t-primary flex flex-col h-full group hover:shadow-xl transition-all">
-                    <div class="flex items-center justify-between mb-4">
-                        <span class="material-symbols-outlined text-primary text-4xl" style="font-variation-settings: 'FILL' 1;">settings</span>
-
-                    </div>
-                    <h2 class="font-headline-lg text-3xl text-on-surface mb-2">Mechanical & Product Design</h2>
-                    <h3 class="font-label-caps text-xs tracking-widest text-primary mb-4 uppercase font-semibold">AutoCAD Mech • SolidWorks • Creo • CATIA • NX • ANSYS • GD&T</h3>
-                    <p class="font-body-md text-on-surface-variant mb-6">Parametric solid modeling, complex assemblies, FEA/CFD simulation, precision GD&T, and computerized manufacturing.</p>
-                    <ul class="text-sm text-on-surface-variant space-y-2 mb-8 flex-grow">
-                        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[16px]">check_circle</span> AutoCAD Mechanical – Standard Machine Drawing & 3D</li>
-                        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[16px]">check_circle</span> SolidWorks, Creo, Fusion 360 – 3D CAD & Product Design</li>
-                        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[16px]">check_circle</span> NX CAD CAM, CATIA, Inventor – Advanced Design & CAM</li>
-                        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[16px]">check_circle</span> ANSYS – FEA Structural & CFD Thermal Analysis</li>
-                        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[16px]">check_circle</span> GD&T & Reverse Engineering – Precision ASME Y14.5</li>
-                    </ul>
-                    <div class="inline-flex items-center font-button font-bold text-primary group-hover:underline mt-auto">
-                        View Mechanical Syllabus
-                    </div>
-                </a>
-
-                <!-- HVAC & MEPF Design -->
-                <a href="syllabus-mep" class="surface-card p-8 md:p-12 border-t-4 border-t-primary flex flex-col h-full group hover:shadow-xl transition-all">
-                    <div class="flex items-center justify-between mb-4">
-                        <span class="material-symbols-outlined text-primary text-4xl" style="font-variation-settings: 'FILL' 1;">hvac</span>
-
-                    </div>
-                    <h2 class="font-headline-lg text-3xl text-on-surface mb-2">HVAC & MEPF Design</h2>
-                    <h3 class="font-label-caps text-xs tracking-widest text-primary mb-4 uppercase font-semibold">Revit MEP • Navisworks • HVAC Design & Calculations</h3>
-                    <p class="font-body-md text-on-surface-variant mb-6">Design and coordinate building mechanical, electrical, and plumbing systems. Master thermal load calculations and clash auditing.</p>
-                    <ul class="text-sm text-on-surface-variant space-y-2 mb-8 flex-grow">
-                        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[16px]">check_circle</span> Revit MEP – Ducting, Piping & Electrical BIM</li>
-                        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[16px]">check_circle</span> Navisworks – MEP Coordination & Clash Detection</li>
-                        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[16px]">check_circle</span> HVAC Design – Load Calculations (HAP), Duct Sizing & ASHRAE</li>
-                    </ul>
-                    <div class="inline-flex items-center font-button font-bold text-primary group-hover:underline mt-auto">
-                        View MEP Syllabus
-                    </div>
-                </a>
-
-            </div>
-        </section>
-    </main>
+<section class="program-intro"><span class="program-count">5 programs · Find your field</span><h1>Explore our programs</h1><p>Choose a program to see the courses covered and the important topics you’ll learn.</p></section>
+<section class="program-detail"><!-- catalog-programs:start -->
+<div class="program-grid catalog-grid"><article class="program-card" data-program="architectural">
+      <img class="program-image" src="/assets/images/architectural_render.webp" alt="" width="600" height="320" loading="lazy">
+      <div class="program-card-body"><span class="program-count">4 courses</span><h3>Architectural Design</h3><p>Turn building concepts into technical drawings, BIM models and realistic visual presentations.</p>
+      <h4>Courses covered</h4><p class="program-software">AutoCAD · Revit Architecture · SketchUp · V-Ray</p>
+      <h4>Key topics</h4><ul><li>Plans, elevations and sections</li><li>Parametric building models</li><li>Rendering and walkthroughs</li></ul><a class="btn-secondary" href="/syllabus-architectural" aria-label="Explore Architectural Design courses">Explore program</a></div></article>
+<article class="program-card" data-program="interior">
+      <img class="program-image" src="/assets/images/interior_design.webp" alt="" width="600" height="320" loading="lazy">
+      <div class="program-card-body"><span class="program-count">6 courses</span><h3>Interior Design</h3><p>Develop interior layouts, model spaces and prepare polished visual presentations.</p>
+      <h4>Courses covered</h4><p class="program-software">AutoCAD · SketchUp · V-Ray · Lumion · 3ds Max · Photoshop</p>
+      <h4>Key topics</h4><ul><li>Space and furniture planning</li><li>Lighting and material visualization</li><li>Walkthroughs and presentation editing</li></ul><a class="btn-secondary" href="/syllabus-interior" aria-label="Explore Interior Design courses">Explore program</a></div></article>
+<article class="program-card" data-program="structural">
+      <img class="program-image" src="/assets/images/architecture_hero.webp" alt="" width="600" height="320" loading="lazy">
+      <div class="program-card-body"><span class="program-count">8 courses</span><h3>Building Information Modeling (BIM)</h3><p>Connect building design, structural analysis, MEP coordination and project planning.</p>
+      <h4>Courses covered</h4><p class="program-software">AutoCAD · Revit Architecture · Revit Structure · Revit MEP · ETABS · STAAD.Pro · Navisworks · MS Project</p>
+      <h4>Key topics</h4><ul><li>Architectural, structural and MEP models</li><li>Clash detection and 4D simulation</li><li>Structural analysis and scheduling</li></ul><a class="btn-secondary" href="/syllabus-structural" aria-label="Explore Building Information Modeling (BIM) courses">Explore program</a></div></article>
+<article class="program-card" data-program="mechanical">
+      <div class="program-image program-illustration" aria-hidden="true"><span class="material-symbols-outlined">precision_manufacturing</span><span>DESIGN · MODEL · ANALYZE</span></div>
+      <div class="program-card-body"><span class="program-count">9 courses</span><h3>Mechanical Design</h3><p>Explore component and product design, assemblies, manufacturing and engineering analysis.</p>
+      <h4>Courses covered</h4><p class="program-software">AutoCAD · SolidWorks · Creo · NX CAD CAM · Inventor · Fusion 360 · CATIA · ANSYS · GD&amp;T</p>
+      <h4>Key topics</h4><ul><li>Parametric parts and assemblies</li><li>Product and manufacturing workflows</li><li>Simulation and dimensional tolerances</li></ul><a class="btn-secondary" href="/syllabus-mechanical" aria-label="Explore Mechanical Design courses">Explore program</a></div></article>
+<article class="program-card" data-program="mep">
+      <img class="program-image" src="/assets/images/hvac_render.webp" alt="" width="600" height="320" loading="lazy">
+      <div class="program-card-body"><span class="program-count">3 courses</span><h3>HVAC / MEP Design</h3><p>Draft, model and coordinate mechanical, electrical, plumbing and fire-safety systems.</p>
+      <h4>Courses covered</h4><p class="program-software">AutoCAD · Revit MEP · Navisworks</p>
+      <h4>Key topics</h4><ul><li>Ductwork, piping and electrical layouts</li><li>Coordinated MEP building models</li><li>Clash detection and installation sequencing</li></ul><a class="btn-secondary" href="/syllabus-mep" aria-label="Explore HVAC / MEP Design courses">Explore program</a></div></article></div>
+<!-- catalog-programs:end --></section>
+</main>
 
     <footer class="bg-surface dark:bg-surface-dim w-full py-16 bg-surface-container-low dark:bg-surface-container-lowest mt-auto border-t border-E2E2E5">
         <div class="max-w-7xl mx-auto px-8 grid grid-cols-1 md:grid-cols-4 gap-8">

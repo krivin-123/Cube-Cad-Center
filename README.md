@@ -44,3 +44,15 @@ and dialog behavior live in `public/assets/css/ux.css` and `public/assets/js/ux.
 
 No course fees, durations, testimonials, or instructor credentials have been invented.
 Add verified business details when available.
+
+## Programs content
+
+The Programs menu, featured cards, catalog and five program pages are generated
+by `scripts/build-programs.cjs` from `content/programs.json`. Edit that data file,
+then run `npm run build`. The file records the official reference URLs and the
+content verification date. `content/program-page.html` is the shared page template.
+Keep generated HTML committed so the site also works without client JavaScript.
+
+The homepage features Architectural Design, Mechanical Design and BIM. The full
+catalog also includes Interior Design and HVAC / MEP Design. The Mechanical Design
+program contains nine courses; this is not the total course count across the site.

@@ -1,0 +1,76 @@
+{
+  "verifiedOn": "2026-11-26",
+  "featured": ["architectural", "mechanical", "structural"],
+  "programs": [
+    {
+      "id": "architectural", "name": "Architectural Design", "image": "architectural_render.webp", "icon": "architecture",
+      "source": "https://www.cubecadcenter.co/architectural-design",
+      "description": "Turn building concepts into technical drawings, BIM models and realistic visual presentations.",
+      "highlights": ["Plans, elevations and sections", "Parametric building models", "Rendering and walkthroughs"],
+      "courses": [
+        {"id":"autocad","name":"AutoCAD","topics":["Floor plans, elevations and sections","Site layouts and building details","Dimensions and construction drawings"]},
+        {"id":"revit","name":"Revit Architecture","topics":["Architectural BIM models","Parametric design and collaboration","Drawing sets and schedules"]},
+        {"id":"sketchup","name":"SketchUp","topics":["Concept models and building forms","Interior and exterior modeling","Interactive project presentations"]},
+        {"id":"v-ray","name":"V-Ray","topics":["Photorealistic visualization","Lighting and material setup","Animations and walkthroughs"]}
+      ]
+    },
+    {
+      "id": "interior", "name": "Interior Design", "image": "interior_design.webp", "icon": "chair",
+      "source": "https://www.cubecadcenter.co/interior-design",
+      "description": "Develop interior layouts, model spaces and prepare polished visual presentations.",
+      "highlights": ["Space and furniture planning", "Lighting and material visualization", "Walkthroughs and presentation editing"],
+      "courses": [
+        {"id":"autocad","name":"AutoCAD","topics":["Floor plans and furniture layouts","Interior details and construction drawings"]},
+        {"id":"sketchup","name":"SketchUp","topics":["Interior concept modeling","Furniture and custom elements"]},
+        {"id":"v-ray","name":"V-Ray","topics":["Realistic lighting and textures","Interior render refinement"]},
+        {"id":"lumion","name":"Lumion","topics":["Interior animations and walkthroughs","Daylight and artificial lighting"]},
+        {"id":"3ds-max","name":"3ds Max","topics":["Detailed furniture and interior models","Rendering and animation"]},
+        {"id":"photoshop","name":"Photoshop","topics":["Render enhancement and post-production","Mood boards and client presentations"]}
+      ]
+    },
+    {
+      "id": "structural", "name": "Building Information Modeling (BIM)", "image": "architecture_hero.webp", "icon": "domain",
+      "source": "https://www.cubecadcenter.co/building-information-modeling-bim",
+      "description": "Connect building design, structural analysis, MEP coordination and project planning.",
+      "highlights": ["Architectural, structural and MEP models", "Clash detection and 4D simulation", "Structural analysis and scheduling"],
+      "courses": [
+        {"id":"autocad","name":"AutoCAD","topics":["2D construction drawings"]},
+        {"id":"revit-architecture","name":"Revit Architecture","topics":["Architectural BIM modeling"]},
+        {"id":"revit-structure","name":"Revit Structure","topics":["Structural models and analysis"]},
+        {"id":"revit-mep","name":"Revit MEP","topics":["Mechanical, electrical and plumbing design"]},
+        {"id":"etabs","name":"ETABS","topics":["High-rise building analysis and design"]},
+        {"id":"staad-pro","name":"STAAD.Pro","topics":["Advanced structural analysis"]},
+        {"id":"navisworks","name":"Navisworks","topics":["Clash detection and 4D simulation"]},
+        {"id":"ms-project","name":"MS Project","topics":["Project planning and scheduling"]}
+      ]
+    },
+    {
+      "id": "mechanical", "name": "Mechanical Design", "image": null, "icon": "precision_manufacturing",
+      "source": "https://www.cubecadcenter.co/mechanical-design",
+      "description": "Explore component and product design, assemblies, manufacturing and engineering analysis.",
+      "highlights": ["Parametric parts and assemblies", "Product and manufacturing workflows", "Simulation and dimensional tolerances"],
+      "courses": [
+        {"id":"autocad","name":"AutoCAD","topics":["Mechanical 2D and 3D drafting","Recreating component drawings"]},
+        {"id":"solidworks","name":"SolidWorks","topics":["Parametric parts and assemblies","Sheet metal and product design"]},
+        {"id":"creo","name":"Creo","topics":["Mechanical and surface modeling","Industrial product design"]},
+        {"id":"nx-cad-cam","name":"NX CAD CAM","topics":["Product design and validation","CAD/CAM manufacturing workflows"],"source":"https://www.cubecadcenter.co/nx-cad-cam-training"},
+        {"id":"inventor","name":"Inventor","topics":["Mechanical design and visualization","Parametric design and data extraction"]},
+        {"id":"fusion","name":"Fusion 360","topics":["Cloud-based product modeling","Digital recreation and collaboration"]},
+        {"id":"catia","name":"CATIA","topics":["Automotive body design","Sheet metal and complex surfaces"]},
+        {"id":"ansys","name":"ANSYS","topics":["Structural and thermal analysis","Finite element analysis and CFD"],"source":"https://www.cubecadcenter.co/ansys-training"},
+        {"id":"gd-and-t","name":"GD&T","topics":["Datums and feature control frames","Form, orientation and location tolerances","Material modifiers and inspection"],"source":"https://www.cubecadcenter.co/g-d-t-training"}
+      ]
+    },
+    {
+      "id": "mep", "name": "HVAC / MEP Design", "image": "hvac_render.webp", "icon": "hvac",
+      "source": "https://www.cubecadcenter.co/hvac-mep-design",
+      "description": "Draft, model and coordinate mechanical, electrical, plumbing and fire-safety systems.",
+      "highlights": ["Ductwork, piping and electrical layouts", "Coordinated MEP building models", "Clash detection and installation sequencing"],
+      "courses": [
+        {"id":"autocad","name":"AutoCAD","topics":["HVAC ducts and equipment layouts","Plumbing and electrical drawings","Construction documentation"]},
+        {"id":"revit-mep","name":"Revit MEP","topics":["3D HVAC, piping and electrical systems","Parametric system design","Architectural and structural coordination"]},
+        {"id":"navisworks","name":"Navisworks","topics":["Clash detection across disciplines","4D installation simulations","Combined model reviews"]}
+      ]
+    }
+  ]
+}

@@ -21,7 +21,7 @@ const SITE_CONFIG = {
     // Keep null until verified. Cards with null/empty values are hidden automatically.
     stats: {
         studentsTrained: "2,500+",      // TODO: e.g. "5,000+" (Leave null if unverified)
-        programsOffered: 17,        // Verified: 17 specialized CAD, BIM & MEP programs
+        programsOffered: 5, // Program families from the official program navigation
         yearsInAhmedabad: "2",     // TODO: e.g. "10+" (Leave null if unverified)
         careerSupport: "Dedicated Portfolio & Placement Support"         // TODO: e.g. "Placement Assistance" (Leave null if unverified)
     },
