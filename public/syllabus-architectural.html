@@ -29,20 +29,10 @@
             border: 1px solid #E2E2E5;
             contain: layout style;
         }
-
-        html.js .fade-in-section {
-            opacity: 0;
-            transform: translateY(30px);
-            transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        html.js .fade-in-section.is-visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
     </style>
 
-    <link rel="stylesheet" href="/assets/css/ux.css?v=20261203">
-    <script defer src="/assets/js/ux.js?v=20261203"></script>
+    <link rel="stylesheet" href="/assets/css/ux.css?v=20261203b">
+    <script defer src="/assets/js/ux.js?v=20261203b"></script>
 </head>
 <body class="bg-background antialiased text-on-surface flex flex-col min-h-screen">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -90,7 +80,7 @@
         <p>Select a course below for its contextual focus in Architectural Design, or open its dedicated course page and schedule.</p>
         <div><a href="#autocad">AutoCAD</a><a href="#revit">Revit Architecture</a><a href="#sketchup">SketchUp</a><a href="#v-ray">V-Ray</a></div>
       </div>
-      <div class="course-topic-grid"><article id="autocad" class="course-topic"><img class="course-topic-image" src="/assets/images/programs/autocad-training-1200.webp" srcset="/assets/images/programs/autocad-training-600.webp 600w, /assets/images/programs/autocad-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async"><h3>AutoCAD</h3><ul><li>Floor plans, elevations and sections</li><li>Site layouts and building details</li><li>Dimensions and construction drawings</li></ul><div class="course-topic-actions"><a class="btn-secondary" href="/courses/autocad-training" aria-label="View full AutoCAD syllabus and schedule">View full course syllabus</a></div></article><article id="revit" class="course-topic"><img class="course-topic-image" src="/assets/images/programs/revit-architecture-training-1200.webp" srcset="/assets/images/programs/revit-architecture-training-600.webp 600w, /assets/images/programs/revit-architecture-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async"><h3>Revit Architecture</h3><ul><li>Architectural BIM models</li><li>Parametric design and collaboration</li><li>Drawing sets and schedules</li></ul><div class="course-topic-actions"><a class="btn-secondary" href="/courses/revit-architecture-training" aria-label="View full Revit Architecture syllabus and schedule">View full course syllabus</a></div></article><article id="sketchup" class="course-topic"><img class="course-topic-image" src="/assets/images/programs/google-sketchup-training-1200.webp" srcset="/assets/images/programs/google-sketchup-training-600.webp 600w, /assets/images/programs/google-sketchup-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async"><h3>SketchUp</h3><ul><li>Concept models and building forms</li><li>Interior and exterior modeling</li><li>Interactive project presentations</li></ul><div class="course-topic-actions"><a class="btn-secondary" href="/courses/google-sketchup-training" aria-label="View full SketchUp syllabus and schedule">View full course syllabus</a></div></article><article id="v-ray" class="course-topic"><img class="course-topic-image" src="/assets/images/programs/v-ray-training-1200.webp" srcset="/assets/images/programs/v-ray-training-600.webp 600w, /assets/images/programs/v-ray-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async"><h3>V-Ray</h3><ul><li>Photorealistic visualization</li><li>Lighting and material setup</li><li>Animations and walkthroughs</li></ul><div class="course-topic-actions"><a class="btn-secondary" href="/courses/v-ray-training" aria-label="View full V-Ray syllabus and schedule">View full course syllabus</a></div></article></div>
+      <div class="course-topic-grid"><article id="autocad" class="course-topic"><div class="course-topic-media"><img class="course-topic-image" src="/assets/images/programs/autocad-training-1200.webp" srcset="/assets/images/programs/autocad-training-600.webp 600w, /assets/images/programs/autocad-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async"></div><h3>AutoCAD</h3><ul><li>Floor plans, elevations and sections</li><li>Site layouts and building details</li><li>Dimensions and construction drawings</li></ul><div class="course-topic-actions"><a class="btn-secondary" href="/courses/autocad-training" aria-label="View full AutoCAD syllabus and schedule">View full course syllabus</a></div></article><article id="revit" class="course-topic"><div class="course-topic-media"><img class="course-topic-image" src="/assets/images/programs/revit-architecture-training-1200.webp" srcset="/assets/images/programs/revit-architecture-training-600.webp 600w, /assets/images/programs/revit-architecture-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async"></div><h3>Revit Architecture</h3><ul><li>Architectural BIM models</li><li>Parametric design and collaboration</li><li>Drawing sets and schedules</li></ul><div class="course-topic-actions"><a class="btn-secondary" href="/courses/revit-architecture-training" aria-label="View full Revit Architecture syllabus and schedule">View full course syllabus</a></div></article><article id="sketchup" class="course-topic"><div class="course-topic-media"><img class="course-topic-image" src="/assets/images/programs/google-sketchup-training-1200.webp" srcset="/assets/images/programs/google-sketchup-training-600.webp 600w, /assets/images/programs/google-sketchup-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async"></div><h3>SketchUp</h3><ul><li>Concept models and building forms</li><li>Interior and exterior modeling</li><li>Interactive project presentations</li></ul><div class="course-topic-actions"><a class="btn-secondary" href="/courses/google-sketchup-training" aria-label="View full SketchUp syllabus and schedule">View full course syllabus</a></div></article><article id="v-ray" class="course-topic"><div class="course-topic-media"><img class="course-topic-image" src="/assets/images/programs/v-ray-training-1200.webp" srcset="/assets/images/programs/v-ray-training-600.webp 600w, /assets/images/programs/v-ray-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async"></div><h3>V-Ray</h3><ul><li>Photorealistic visualization</li><li>Lighting and material setup</li><li>Animations and walkthroughs</li></ul><div class="course-topic-actions"><a class="btn-secondary" href="/courses/v-ray-training" aria-label="View full V-Ray syllabus and schedule">View full course syllabus</a></div></article></div>
       <div class="program-overview">
              <h2>Program Overview &amp; Scope</h2>
              <div class="detail-section-grid">
@@ -136,32 +126,5 @@
             </div>
         </div>
     <div class="footer-legal max-w-7xl mx-auto px-8 mt-8"><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a></div></footer>
-<script>
-        // High-performance native scroll animations using IntersectionObserver
-        document.addEventListener('DOMContentLoaded', () => {
-            if ('IntersectionObserver' in window) {
-                const observer = new IntersectionObserver((entries, obs) => {
-                    entries.forEach(entry => {
-                        if (entry.isIntersecting) {
-                            entry.target.classList.add('is-visible');
-                            obs.unobserve(entry.target);
-                        }
-                    });
-                }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
-
-                document.querySelectorAll('section').forEach((section, idx) => {
-                    if (idx > 0) {
-                        section.classList.add('fade-in-section');
-                        observer.observe(section);
-                    }
-                });
-
-                // Safety timeout fallback
-                setTimeout(() => {
-                    document.querySelectorAll('.fade-in-section:not(.is-visible)').forEach(sec => sec.classList.add('is-visible'));
-                }, 250);
-            }
-        });
-    </script>
 </body>
 </html>

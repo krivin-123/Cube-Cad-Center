@@ -302,15 +302,24 @@ async function run() {
         });
         assert(flagTestReq.status === 200 && flagTestReq.body.success, 'Booking succeeds without error when notifications are disabled');
 
-        // --- TEST 5: Notification Failure Resiliency & Idempotency ---
+        // --- TEST 5: Notification Failure Resiliency & Idempotency (Mocked Transport) ---
         console.log('\n--- TEST 5: Notification Failure Resiliency & Idempotency ---');
-        // Test notification service unit behaviors
         const notifInstance = new notificationService.NotificationService();
         notifInstance.emailEnabled = true;
         notifInstance.emailProvider = 'resend';
-        process.env.RESEND_API_KEY = 're_invalid_test_key';
+        process.env.RESEND_API_KEY = 're_mock_test_key';
 
-        // Dispatched notification will fail network/auth, but MUST NOT throw or block
+        const capturedCalls = [];
+        let failMode = true;
+        notifInstance.postJson = async (urlStr, headers, payload) => {
+            capturedCalls.push({ urlStr, hasAuth: /^Bearer /.test(headers.Authorization || ''), payload });
+            if (failMode) {
+                throw new Error('HTTP 401: {"message":"Mocked invalid API key","name":"validation_error","statusCode":401}');
+            }
+            return { id: 'mock_email_200' };
+        };
+
+        // Simulated 401 provider failure must be handled asynchronously without throwing
         let caughtError = null;
         try {
             await notifInstance.notifyAppointmentCreated({
@@ -324,10 +333,12 @@ async function run() {
                 date: '2026-11-05',
                 timeSlot: '11:00 AM'
             });
+            await new Promise(r => setTimeout(r, 1700));
         } catch (e) {
             caughtError = e;
         }
-        assert(caughtError === null, 'notifyAppointmentCreated handles provider failure asynchronously without throwing');
+        assert(caughtError === null, 'notifyAppointmentCreated handles mocked provider failure asynchronously without throwing');
+        assert(capturedCalls.some(c => c.urlStr === 'https://api.resend.com/emails' && c.hasAuth), 'Resend transport sends Authorization header to Resend emails API');
 
         // Idempotency: calling with same ID again must skip duplicate send
         const duplicateCall = await notifInstance.notifyAppointmentCreated({
@@ -342,6 +353,24 @@ async function run() {
             timeSlot: '11:00 AM'
         });
         assert(duplicateCall.idempotentSkipped === true, 'Duplicate notification send skipped idempotently');
+
+        // Mocked success payload verification
+        failMode = false;
+        const okBefore = capturedCalls.length;
+        await notifInstance.notifyAppointmentCreated({
+            id: 9998,
+            bookingRef: 'CCC-20261105-MOCK',
+            name: 'Mocked Success',
+            email: 'mock@example.com',
+            phone: '9978999694',
+            program: 'Solidworks Training',
+            branch: 'Bopal Branch',
+            date: '2026-11-05',
+            timeSlot: '02:00 PM'
+        });
+        await new Promise(r => setTimeout(r, 50));
+        const okCall = capturedCalls.slice(okBefore).find(c => c.payload?.to?.[0] === 'mock@example.com');
+        assert(!!(okCall && okCall.payload.reply_to && okCall.payload.subject.includes('CCC-20261105-MOCK')), 'Mocked Resend payload includes recipient, reply_to, and booking reference');
 
         // --- TEST 6: XSS Escaping & Header Sanitization ---
         console.log('\n--- TEST 6: User Input Escaping & Header Sanitization ---');

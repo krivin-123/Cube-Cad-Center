@@ -27,29 +27,11 @@
         .surface-card {
             background-color: #FFFFFF;
             border: 1px solid #E2E2E5;
-            transition: all 0.3s ease;
-        }
-
-        .surface-card:hover {
-            border: 2px solid #1A1A1B;
-            margin: -1px;
-            transform: translateY(-4px);
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
-        }
-
-        html.js .fade-in-section {
-            opacity: 0;
-            transform: translateY(30px);
-            transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        html.js .fade-in-section.is-visible {
-            opacity: 1;
-            transform: translateY(0);
         }
     </style>
 
-    <link rel="stylesheet" href="/assets/css/ux.css?v=20261203">
-    <script defer src="/assets/js/ux.js?v=20261203"></script>
+    <link rel="stylesheet" href="/assets/css/ux.css?v=20261203b">
+    <script defer src="/assets/js/ux.js?v=20261203b"></script>
 </head>
 <body class="bg-background antialiased text-on-surface flex flex-col min-h-screen">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -79,27 +61,27 @@
 <section class="program-intro"><span class="program-count">5 programs + 17 software courses · Find your field</span><h1>Explore our programs</h1><p>Explore 5 career discipline programs and 17 specialized software courses. Open any program or software page for full details and day-wise curriculum schedules.</p></section>
 <section class="program-detail"><!-- catalog-programs:start -->
 <div id="discipline-programs" class="program-grid catalog-grid"><article class="program-card" data-program="architectural">
-      <img class="program-image" src="/assets/images/programs/architectural-design-1200.webp" srcset="/assets/images/programs/architectural-design-600.webp 600w, /assets/images/programs/architectural-design-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" fetchpriority="high" decoding="async">
+      <div class="program-media"><img class="program-image" src="/assets/images/programs/architectural-design-1200.webp" srcset="/assets/images/programs/architectural-design-600.webp 600w, /assets/images/programs/architectural-design-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" fetchpriority="high" decoding="async"></div>
       <div class="program-card-body"><span class="program-count">4 courses</span><h3>Architectural Design</h3><p>Turn building concepts into technical drawings, BIM models and realistic visual presentations.</p>
       <h4>Courses covered</h4><p class="program-software">AutoCAD · Revit Architecture · SketchUp · V-Ray</p>
       <h4>Key topics</h4><ul><li>Plans, elevations and sections</li><li>Parametric building models</li><li>Rendering and walkthroughs</li></ul><a class="btn-secondary" href="/syllabus-architectural" aria-label="Explore Architectural Design program">Explore program</a></div></article>
 <article class="program-card" data-program="interior">
-      <img class="program-image" src="/assets/images/programs/interior-design-1200.webp" srcset="/assets/images/programs/interior-design-600.webp 600w, /assets/images/programs/interior-design-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" fetchpriority="high" decoding="async">
+      <div class="program-media"><img class="program-image" src="/assets/images/programs/interior-design-1200.webp" srcset="/assets/images/programs/interior-design-600.webp 600w, /assets/images/programs/interior-design-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" fetchpriority="high" decoding="async"></div>
       <div class="program-card-body"><span class="program-count">6 courses</span><h3>Interior Design</h3><p>Develop interior layouts, model spaces and prepare polished visual presentations.</p>
       <h4>Courses covered</h4><p class="program-software">AutoCAD · SketchUp · V-Ray · Lumion · 3ds Max · Photoshop</p>
       <h4>Key topics</h4><ul><li>Space and furniture planning</li><li>Lighting and material visualization</li><li>Walkthroughs and presentation editing</li></ul><a class="btn-secondary" href="/syllabus-interior" aria-label="Explore Interior Design program">Explore program</a></div></article>
 <article class="program-card" data-program="structural">
-      <img class="program-image" src="/assets/images/programs/building-information-modeling-bim-1200.webp" srcset="/assets/images/programs/building-information-modeling-bim-600.webp 600w, /assets/images/programs/building-information-modeling-bim-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async">
+      <div class="program-media"><img class="program-image" src="/assets/images/programs/building-information-modeling-bim-1200.webp" srcset="/assets/images/programs/building-information-modeling-bim-600.webp 600w, /assets/images/programs/building-information-modeling-bim-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async"></div>
       <div class="program-card-body"><span class="program-count">8 courses</span><h3>Building Information Modeling (BIM)</h3><p>Connect building design, structural analysis, MEP coordination and project planning.</p>
       <h4>Courses covered</h4><p class="program-software">AutoCAD · Revit Architecture · Revit Structure · Revit MEP · ETABS · STAAD.Pro · Navisworks · MS Project</p>
       <h4>Key topics</h4><ul><li>Architectural, structural and MEP models</li><li>Clash detection and 4D simulation</li><li>Structural analysis and scheduling</li></ul><a class="btn-secondary" href="/syllabus-structural" aria-label="Explore Building Information Modeling (BIM) program">Explore program</a></div></article>
 <article class="program-card" data-program="mechanical">
-      <img class="program-image" src="/assets/images/programs/mechanical-design-1200.webp" srcset="/assets/images/programs/mechanical-design-600.webp 600w, /assets/images/programs/mechanical-design-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async">
+      <div class="program-media"><img class="program-image" src="/assets/images/programs/mechanical-design-1200.webp" srcset="/assets/images/programs/mechanical-design-600.webp 600w, /assets/images/programs/mechanical-design-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async"></div>
       <div class="program-card-body"><span class="program-count">9 courses</span><h3>Mechanical Design</h3><p>Explore component and product design, assemblies, manufacturing and engineering analysis.</p>
       <h4>Courses covered</h4><p class="program-software">AutoCAD · SolidWorks · Creo · NX CAD CAM · Inventor · Fusion 360 · CATIA · ANSYS · GD&amp;T</p>
       <h4>Key topics</h4><ul><li>Parametric parts and assemblies</li><li>Product and manufacturing workflows</li><li>Simulation and dimensional tolerances</li></ul><a class="btn-secondary" href="/syllabus-mechanical" aria-label="Explore Mechanical Design program">Explore program</a></div></article>
 <article class="program-card" data-program="mep">
-      <img class="program-image" src="/assets/images/programs/hvac-mep-design-1200.webp" srcset="/assets/images/programs/hvac-mep-design-600.webp 600w, /assets/images/programs/hvac-mep-design-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async">
+      <div class="program-media"><img class="program-image" src="/assets/images/programs/hvac-mep-design-1200.webp" srcset="/assets/images/programs/hvac-mep-design-600.webp 600w, /assets/images/programs/hvac-mep-design-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async"></div>
       <div class="program-card-body"><span class="program-count">3 courses</span><h3>HVAC / MEP Design</h3><p>Draft, model and coordinate mechanical, electrical, plumbing and fire-safety systems.</p>
       <h4>Courses covered</h4><p class="program-software">AutoCAD · Revit MEP · Navisworks</p>
       <h4>Key topics</h4><ul><li>Ductwork, piping and electrical layouts</li><li>Coordinated MEP building models</li><li>Clash detection and installation sequencing</li></ul><a class="btn-secondary" href="/syllabus-mep" aria-label="Explore HVAC / MEP Design program">Explore program</a></div></article></div>
@@ -107,119 +89,119 @@
           <h2>Software Training Courses (17)</h2>
           <p style="color: var(--muted); margin-bottom: 1.5rem;">Focused training across CAD, BIM, visualization, structural and engineering simulation tools. Solidworks Training shares a combined curriculum for SolidWorks, Creo, Inventor &amp; Fusion 360.</p>
           <div class="course-topic-grid"><article data-course="autocad-training" class="course-topic">
-      <img class="course-topic-image" src="/assets/images/programs/autocad-training-1200.webp" srcset="/assets/images/programs/autocad-training-600.webp 600w, /assets/images/programs/autocad-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async">
+      <div class="course-topic-media"><img class="course-topic-image" src="/assets/images/programs/autocad-training-1200.webp" srcset="/assets/images/programs/autocad-training-600.webp 600w, /assets/images/programs/autocad-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async"></div>
       <span class="course-topic-meta">Architectural · Interior · BIM · Mechanical · MEP</span>
       <h3>AutoCAD Training</h3>
       <p style="color: var(--muted); font-size: .9375rem; margin-bottom: .85rem;">Looking for AutoCAD training in Ahmedabad for Interior Design, Architecture Design, BIM, Mechanical Design, or HVAC/MEPF Design? Cube CAD Center offers expert training in AutoCAD, equipping you with the skills to excel in a wide range of design fields.</p><ul><li>Interior Design: AutoCAD is used to create detailed floor plans, furniture layouts, electrical and lighting plans, and 3D models of inter...</li><li>Architecture Design: AutoCAD helps in drafting architectural plans, elevations, sections, and designing structural elements like walls, d...</li><li>BIM (Building Information Modeling): AutoCAD’s integration with Revit allows for better coordination of architectural, mechanical, and el...</li></ul>
       <div class="course-topic-actions"><a class="btn-secondary" href="/courses/autocad-training" aria-label="View full AutoCAD Training course and syllabus">View syllabus</a></div>
     </article>
 <article data-course="revit-architecture-training" class="course-topic">
-      <img class="course-topic-image" src="/assets/images/programs/revit-architecture-training-1200.webp" srcset="/assets/images/programs/revit-architecture-training-600.webp 600w, /assets/images/programs/revit-architecture-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async">
+      <div class="course-topic-media"><img class="course-topic-image" src="/assets/images/programs/revit-architecture-training-1200.webp" srcset="/assets/images/programs/revit-architecture-training-600.webp 600w, /assets/images/programs/revit-architecture-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async"></div>
       <span class="course-topic-meta">Architectural &amp; BIM</span>
       <h3>Revit Architecture Training</h3>
       <p style="color: var(--muted); font-size: .9375rem; margin-bottom: .85rem;">Looking for Revit Architecture training in Ahmedabad? Cube CAD Center offers expert training to help you master Revit Architecture, the leading Building Information Modeling (BIM) software used by architects, engineers, and designers worldwide.</p><ul><li>Revit Architecture plays a crucial role in various stages of building design, including:</li><li>Designing Building Models: Revit helps create highly detailed architectural models, including walls, windows, doors, and structural eleme...</li><li>Planning &amp; Layouts: Create detailed floor plans, elevations, sections, and schedules.</li></ul>
       <div class="course-topic-actions"><a class="btn-secondary" href="/courses/revit-architecture-training" aria-label="View full Revit Architecture Training course and syllabus">View syllabus</a></div>
     </article>
 <article data-course="revit-structure-training" class="course-topic">
-      <img class="course-topic-image" src="/assets/images/programs/revit-structure-training-1200.webp" srcset="/assets/images/programs/revit-structure-training-600.webp 600w, /assets/images/programs/revit-structure-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async">
+      <div class="course-topic-media"><img class="course-topic-image" src="/assets/images/programs/revit-structure-training-1200.webp" srcset="/assets/images/programs/revit-structure-training-600.webp 600w, /assets/images/programs/revit-structure-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async"></div>
       <span class="course-topic-meta">BIM &amp; Structural Engineering</span>
       <h3>Revit Structure Training</h3>
       <p style="color: var(--muted); font-size: .9375rem; margin-bottom: .85rem;">Looking for Revit Structure training in Ahmedabad? Cube CAD Center offers expert-level training designed to help you master Revit Structure, the industry-standard Building Information Modeling (BIM) software widely used for structural design and analysis in construction and engineering projects.</p><ul><li>Revit Structure plays a crucial role in various stages of building design, such as:</li><li>Structural Modeling: Create highly detailed and accurate 3D models of structures, including beams, columns, floors, and foundations.</li><li>Collaboration: Seamlessly collaborate with architects, MEP engineers, and construction teams in a shared BIM environment.</li></ul>
       <div class="course-topic-actions"><a class="btn-secondary" href="/courses/revit-structure-training" aria-label="View full Revit Structure Training course and syllabus">View syllabus</a></div>
     </article>
 <article data-course="revit-mep-training" class="course-topic">
-      <img class="course-topic-image" src="/assets/images/programs/revit-mep-training-1200.webp" srcset="/assets/images/programs/revit-mep-training-600.webp 600w, /assets/images/programs/revit-mep-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async">
+      <div class="course-topic-media"><img class="course-topic-image" src="/assets/images/programs/revit-mep-training-1200.webp" srcset="/assets/images/programs/revit-mep-training-600.webp 600w, /assets/images/programs/revit-mep-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async"></div>
       <span class="course-topic-meta">HVAC / MEP &amp; BIM</span>
       <h3>Revit MEP Training</h3>
       <p style="color: var(--muted); font-size: .9375rem; margin-bottom: .85rem;">Looking for Revit MEP training in Ahmedabad? Cube CAD Center offers specialized training in Revit MEP, the industry-leading Building Information Modeling (BIM) software used for designing and managing mechanical, electrical, and plumbing (MEP) systems in construction projects. Our comprehensive Revit MEP course will equip you with the skills necessary to create highly efficient, coordinated, and accurate MEP designs for modern buildings.</p><ul><li>Revit MEP is essential for professionals involved in MEP system design and coordination:</li><li>HVAC System Design: Design heating, ventilation, and air conditioning systems efficiently using advanced Revit MEP tools.</li><li>Electrical Systems Design: Model and analyze electrical systems, including lighting, power distribution, and fire alarm systems.</li></ul>
       <div class="course-topic-actions"><a class="btn-secondary" href="/courses/revit-mep-training" aria-label="View full Revit MEP Training course and syllabus">View syllabus</a></div>
     </article>
 <article data-course="google-sketchup-training" class="course-topic">
-      <img class="course-topic-image" src="/assets/images/programs/google-sketchup-training-1200.webp" srcset="/assets/images/programs/google-sketchup-training-600.webp 600w, /assets/images/programs/google-sketchup-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async">
+      <div class="course-topic-media"><img class="course-topic-image" src="/assets/images/programs/google-sketchup-training-1200.webp" srcset="/assets/images/programs/google-sketchup-training-600.webp 600w, /assets/images/programs/google-sketchup-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async"></div>
       <span class="course-topic-meta">Architectural &amp; Interior Design</span>
       <h3>Google Sketchup Training</h3>
       <p style="color: var(--muted); font-size: .9375rem; margin-bottom: .85rem;">Looking for SketchUp training in Ahmedabad? Cube CAD Center offers industry-focused SketchUp courses designed for architects, interior designers, and product designers. Learn how to create realistic 3D models, architectural visualizations, and design presentations using SketchUp’s powerful tools.</p><ul><li>SketchUp is a versatile 3D modeling software used across multiple design industries:</li><li>Architectural Design – Create precise building models, floor plans, and facades.</li><li>Interior Design – Design room layouts, furniture, and space planning concepts.</li></ul>
       <div class="course-topic-actions"><a class="btn-secondary" href="/courses/google-sketchup-training" aria-label="View full Google Sketchup Training course and syllabus">View syllabus</a></div>
     </article>
 <article data-course="lumion-training" class="course-topic">
-      <img class="course-topic-image" src="/assets/images/programs/lumion-training-1200.webp" srcset="/assets/images/programs/lumion-training-600.webp 600w, /assets/images/programs/lumion-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async">
+      <div class="course-topic-media"><img class="course-topic-image" src="/assets/images/programs/lumion-training-1200.webp" srcset="/assets/images/programs/lumion-training-600.webp 600w, /assets/images/programs/lumion-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async"></div>
       <span class="course-topic-meta">Interior &amp; Architectural Visualization</span>
       <h3>Lumion Training</h3>
       <p style="color: var(--muted); font-size: .9375rem; margin-bottom: .85rem;">Looking for Lumion training in Ahmedabad? At Cube CAD Center, we offer a professional Lumion course designed for architects, interior designers, and 3D visualizers. Learn how to create stunning real-time architectural visualizations, animations, and photorealistic renderings with Lumion.</p><ul><li>Lumion is a powerful real-time 3D rendering software widely used in the architecture, interior design, and real estate industries for:</li><li>Architectural Visualization – Create high-quality exterior and interior renders</li><li>Landscape &amp; Urban Design – Model outdoor spaces with natural elements</li></ul>
       <div class="course-topic-actions"><a class="btn-secondary" href="/courses/lumion-training" aria-label="View full Lumion Training course and syllabus">View syllabus</a></div>
     </article>
 <article data-course="v-ray-training" class="course-topic">
-      <img class="course-topic-image" src="/assets/images/programs/v-ray-training-1200.webp" srcset="/assets/images/programs/v-ray-training-600.webp 600w, /assets/images/programs/v-ray-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async">
+      <div class="course-topic-media"><img class="course-topic-image" src="/assets/images/programs/v-ray-training-1200.webp" srcset="/assets/images/programs/v-ray-training-600.webp 600w, /assets/images/programs/v-ray-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async"></div>
       <span class="course-topic-meta">Architectural &amp; Interior Visualization</span>
       <h3>V-Ray Training</h3>
       <p style="color: var(--muted); font-size: .9375rem; margin-bottom: .85rem;">Looking for V-Ray training in Ahmedabad? At Cube CAD Center, we provide in-depth V-Ray courses for architects, interior designers, and 3D artists. Learn how to create photorealistic renders, advanced lighting setups, and material texturing using V-Ray with SketchUp, 3ds Max, Revit, and AutoCAD.</p><ul><li>V-Ray is a powerful rendering engine used in architecture, interior design, product design, and visual effects. It helps in:</li><li>Creating High-Quality Architectural Visualizations – Realistic lighting, textures, and reflections</li><li>Photorealistic Interior &amp; Exterior Rendering – Achieving lifelike materials and details</li></ul>
       <div class="course-topic-actions"><a class="btn-secondary" href="/courses/v-ray-training" aria-label="View full V-Ray Training course and syllabus">View syllabus</a></div>
     </article>
 <article data-course="3ds-max-training" class="course-topic">
-      <img class="course-topic-image" src="/assets/images/programs/3ds-max-training-1200.webp" srcset="/assets/images/programs/3ds-max-training-600.webp 600w, /assets/images/programs/3ds-max-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async">
+      <div class="course-topic-media"><img class="course-topic-image" src="/assets/images/programs/3ds-max-training-1200.webp" srcset="/assets/images/programs/3ds-max-training-600.webp 600w, /assets/images/programs/3ds-max-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async"></div>
       <span class="course-topic-meta">Interior &amp; 3D Visualization</span>
       <h3>3DS Max Training</h3>
       <p style="color: var(--muted); font-size: .9375rem; margin-bottom: .85rem;">Looking for 3ds Max with V-Ray training in Ahmedabad? At Cube CAD Center, we provide professional training in 3D modeling, texturing, lighting, and rendering, helping architects and interior designers bring their concepts to life with photorealistic visualization.</p><ul><li>Architectural Visualization – Create realistic 3D models of buildings, exteriors, and landscapes</li><li>Interior Design Rendering – Develop detailed interiors with furniture, lighting, and materials</li><li>Concept Presentations – Present high-quality renders for client approvals</li></ul>
       <div class="course-topic-actions"><a class="btn-secondary" href="/courses/3ds-max-training" aria-label="View full 3DS Max Training course and syllabus">View syllabus</a></div>
     </article>
 <article data-course="etabs" class="course-topic">
-      <img class="course-topic-image" src="/assets/images/programs/etabs-1200.webp" srcset="/assets/images/programs/etabs-600.webp 600w, /assets/images/programs/etabs-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async">
+      <div class="course-topic-media"><img class="course-topic-image" src="/assets/images/programs/etabs-1200.webp" srcset="/assets/images/programs/etabs-600.webp 600w, /assets/images/programs/etabs-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async"></div>
       <span class="course-topic-meta">Structural Engineering &amp; BIM</span>
       <h3>E Tabs Training</h3>
       <p style="color: var(--muted); font-size: .9375rem; margin-bottom: .85rem;">Looking for ETABS training in Ahmedabad? Cube CAD Center offers a professional ETABS course that covers structural analysis, modeling, and design for high-rise buildings, bridges, and industrial structures. Learn how to analyze loads, design concrete and steel structures, and generate reports with ETABS, the industry-leading software for structural engineers.</p><ul><li>Building Analysis &amp; Design – Model and analyze multi-story buildings efficiently</li><li>Load Calculations &amp; Seismic Analysis – Perform wind, seismic &amp; gravity load analysis</li><li>Steel &amp; Concrete Structure Design – Optimize designs for steel, concrete &amp; composite structures</li></ul>
       <div class="course-topic-actions"><a class="btn-secondary" href="/courses/etabs" aria-label="View full E Tabs Training course and syllabus">View syllabus</a></div>
     </article>
 <article data-course="staad-pro-training" class="course-topic">
-      <img class="course-topic-image" src="/assets/images/programs/staad-pro-training-1200.webp" srcset="/assets/images/programs/staad-pro-training-600.webp 600w, /assets/images/programs/staad-pro-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async">
+      <div class="course-topic-media"><img class="course-topic-image" src="/assets/images/programs/staad-pro-training-1200.webp" srcset="/assets/images/programs/staad-pro-training-600.webp 600w, /assets/images/programs/staad-pro-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async"></div>
       <span class="course-topic-meta">Structural Engineering &amp; BIM</span>
       <h3>Staad.Pro Training</h3>
       <p style="color: var(--muted); font-size: .9375rem; margin-bottom: .85rem;">Looking for STAAD.Pro training in Ahmedabad? Cube CAD Center offers a professional STAAD.Pro course designed for structural engineers, civil engineers, and professionals in the construction industry. Learn to analyze, design, and optimize steel, concrete, timber, aluminum, and cold-formed steel structures using STAAD.Pro, one of the most powerful structural analysis software.</p><ul><li>Structural Analysis &amp; Load Calculations – Perform static, dynamic, wind, and seismic analysis</li><li>Design of Steel &amp; Concrete Structures – Optimize designs for buildings, bridges, towers, and industrial structures</li><li>Code-Based Structural Design – Work with international &amp; Indian standards (IS 456, IS 800, AISC, Eurocodes, etc.)</li></ul>
       <div class="course-topic-actions"><a class="btn-secondary" href="/courses/staad-pro-training" aria-label="View full Staad.Pro Training course and syllabus">View syllabus</a></div>
     </article>
 <article data-course="navisworks-training" class="course-topic">
-      <img class="course-topic-image" src="/assets/images/programs/navisworks-training-1200.webp" srcset="/assets/images/programs/navisworks-training-600.webp 600w, /assets/images/programs/navisworks-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async">
+      <div class="course-topic-media"><img class="course-topic-image" src="/assets/images/programs/navisworks-training-1200.webp" srcset="/assets/images/programs/navisworks-training-600.webp 600w, /assets/images/programs/navisworks-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async"></div>
       <span class="course-topic-meta">BIM &amp; MEP Coordination</span>
       <h3>Navisworks Training</h3>
       <p style="color: var(--muted); font-size: .9375rem; margin-bottom: .85rem;">Looking for Navisworks training in Ahmedabad? Cube CAD Center offers a comprehensive Navisworks course designed for architects, engineers, BIM professionals, and construction managers. Learn to review, coordinate, and simulate construction projects efficiently using Autodesk Navisworks, the industry-leading software for clash detection, project visualization, and 4D/5D simulation.</p><ul><li>BIM Model Coordination – Integrate models from AutoCAD, Revit, Civil 3D, and other BIM software</li><li>Clash Detection &amp; Conflict Resolution – Identify design conflicts early to avoid costly construction issues</li><li>4D Construction Simulation – Link models to project schedules for time-based analysis</li></ul>
       <div class="course-topic-actions"><a class="btn-secondary" href="/courses/navisworks-training" aria-label="View full Navisworks Training course and syllabus">View syllabus</a></div>
     </article>
 <article data-course="solidworks-training" class="course-topic">
-      <img class="course-topic-image" src="/assets/images/programs/solidworks-training-1200.webp" srcset="/assets/images/programs/solidworks-training-600.webp 600w, /assets/images/programs/solidworks-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async">
+      <div class="course-topic-media"><img class="course-topic-image" src="/assets/images/programs/solidworks-training-1200.webp" srcset="/assets/images/programs/solidworks-training-600.webp 600w, /assets/images/programs/solidworks-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async"></div>
       <span class="course-topic-meta">Mechanical &amp; Product Design (SolidWorks, Creo, Inventor &amp; Fusion 360)</span>
       <h3>Solidworks Training</h3>
       <p class="course-topic-note">Shared syllabus covering SolidWorks, Creo, Inventor &amp; Fusion 360.</p><p style="color: var(--muted); font-size: .9375rem; margin-bottom: .85rem;">Looking for SolidWorks, Creo, Inventor, and Fusion 360 training in Ahmedabad? Cube CAD Center offers industry-oriented training in the top mechanical design software, helping you master 3D modeling, product design, and simulation. Whether you are a mechanical engineer, product designer, or student, our expert-led courses will enhance your CAD skills and career prospects.</p><ul><li>SolidWorks – Ideal for parametric 3D modeling, sheet metal design, and simulation</li><li>Creo (Pro/E) – Best for product development, surface modeling, and advanced engineering design</li><li>Autodesk Inventor – Used for mechanical engineering, digital prototyping, and assembly modeling</li></ul>
       <div class="course-topic-actions"><a class="btn-secondary" href="/courses/solidworks-training" aria-label="View full Solidworks Training course and syllabus">View syllabus</a></div>
     </article>
 <article data-course="catia-training" class="course-topic">
-      <img class="course-topic-image" src="/assets/images/programs/catia-training-1200.webp" srcset="/assets/images/programs/catia-training-600.webp 600w, /assets/images/programs/catia-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async">
+      <div class="course-topic-media"><img class="course-topic-image" src="/assets/images/programs/catia-training-1200.webp" srcset="/assets/images/programs/catia-training-600.webp 600w, /assets/images/programs/catia-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async"></div>
       <span class="course-topic-meta">Mechanical &amp; Automotive Design</span>
       <h3>CATIA Training</h3>
       <p style="color: var(--muted); font-size: .9375rem; margin-bottom: .85rem;">Looking for CATIA training in Ahmedabad? Cube CAD Center offers comprehensive CATIA courses designed for mechanical engineers, product designers, and automotive professionals. Our hands-on training will help you master 3D modeling, surface design, sheet metal, and simulation, making you industry-ready for mechanical, aerospace, and product design careers.</p><ul><li>3D Modeling &amp; Design – Create precise 3D parts and assemblies for mechanical &amp; product design.</li><li>Surface Modeling – Develop complex curves and aerodynamic structures for automotive &amp; aerospace applications.</li><li>Sheet Metal Design – Design sheet metal components used in manufacturing.</li></ul>
       <div class="course-topic-actions"><a class="btn-secondary" href="/courses/catia-training" aria-label="View full CATIA Training course and syllabus">View syllabus</a></div>
     </article>
 <article data-course="nx-cad-cam-training" class="course-topic">
-      <img class="course-topic-image" src="/assets/images/programs/nx-cad-cam-training-1200.webp" srcset="/assets/images/programs/nx-cad-cam-training-600.webp 600w, /assets/images/programs/nx-cad-cam-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async">
+      <div class="course-topic-media"><img class="course-topic-image" src="/assets/images/programs/nx-cad-cam-training-1200.webp" srcset="/assets/images/programs/nx-cad-cam-training-600.webp 600w, /assets/images/programs/nx-cad-cam-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async"></div>
       <span class="course-topic-meta">Mechanical &amp; Manufacturing</span>
       <h3>Nx CAD CAM Training</h3>
       <p style="color: var(--muted); font-size: .9375rem; margin-bottom: .85rem;">Are you searching for NX CAD CAM training in Ahmedabad? Cube CAD Center offers comprehensive training in Siemens NX CAD CAM, designed for mechanical engineers, automotive designers, and manufacturing professionals. Learn 3D modeling, machining, CNC programming, and product design with industry-expert trainers and hands-on projects.</p><ul><li>NX CAD (Computer-Aided Design)</li><li>Create 3D models and assemblies for automotive, aerospace, and mechanical components.</li><li>Perform surface, sheet metal, and parametric modeling.</li></ul>
       <div class="course-topic-actions"><a class="btn-secondary" href="/courses/nx-cad-cam-training" aria-label="View full Nx CAD CAM Training course and syllabus">View syllabus</a></div>
     </article>
 <article data-course="g-d-t-training" class="course-topic">
-      <img class="course-topic-image" src="/assets/images/programs/g-d-t-training-1200.webp" srcset="/assets/images/programs/g-d-t-training-600.webp 600w, /assets/images/programs/g-d-t-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async">
+      <div class="course-topic-media"><img class="course-topic-image" src="/assets/images/programs/g-d-t-training-1200.webp" srcset="/assets/images/programs/g-d-t-training-600.webp 600w, /assets/images/programs/g-d-t-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async"></div>
       <span class="course-topic-meta">Mechanical &amp; Quality Inspection</span>
       <h3>G D &amp; T Training</h3>
       <p style="color: var(--muted); font-size: .9375rem; margin-bottom: .85rem;">Looking for GD&amp;T training in Ahmedabad? Cube CAD Center offers a 15-day intensive Geometric Dimensioning &amp; Tolerancing (GD&amp;T) course covering ASME Y14.5 standards, feature control frames, datums, tolerances, and inspection techniques. Learn precision engineering skills with expert guidance and hands-on projects.</p><ul><li>Ensures precision in product design &amp; manufacturing</li><li>Standardized for automotive, aerospace, and mechanical industries</li><li>Improves quality control &amp; reduces defects</li></ul>
       <div class="course-topic-actions"><a class="btn-secondary" href="/courses/g-d-t-training" aria-label="View full G D &amp; T Training course and syllabus">View syllabus</a></div>
     </article>
 <article data-course="ansys-training" class="course-topic">
-      <img class="course-topic-image" src="/assets/images/programs/ansys-training-1200.webp" srcset="/assets/images/programs/ansys-training-600.webp 600w, /assets/images/programs/ansys-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async">
+      <div class="course-topic-media"><img class="course-topic-image" src="/assets/images/programs/ansys-training-1200.webp" srcset="/assets/images/programs/ansys-training-600.webp 600w, /assets/images/programs/ansys-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async"></div>
       <span class="course-topic-meta">Mechanical &amp; Simulation</span>
       <h3>Ansys Training</h3>
       <p style="color: var(--muted); font-size: .9375rem; margin-bottom: .85rem;">Looking for ANSYS training in Ahmedabad? Cube CAD Center offers a comprehensive ANSYS course, covering Finite Element Analysis (FEA), Structural Analysis, Thermal Analysis, CFD, and Simulation Techniques. Learn to analyze real-world engineering problems using industry-leading ANSYS software with hands-on projects and expert guidance.</p><ul><li>Performs structural, thermal, and fluid dynamics analysis</li><li>Helps in product optimization &amp; failure prediction</li><li>Reduces physical prototyping &amp; testing costs</li></ul>
       <div class="course-topic-actions"><a class="btn-secondary" href="/courses/ansys-training" aria-label="View full Ansys Training course and syllabus">View syllabus</a></div>
     </article>
 <article data-course="ms-project-training" class="course-topic">
-      <img class="course-topic-image" src="/assets/images/programs/ms-project-training-1200.webp" srcset="/assets/images/programs/ms-project-training-600.webp 600w, /assets/images/programs/ms-project-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async">
+      <div class="course-topic-media"><img class="course-topic-image" src="/assets/images/programs/ms-project-training-1200.webp" srcset="/assets/images/programs/ms-project-training-600.webp 600w, /assets/images/programs/ms-project-training-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" alt="" width="1200" height="800" loading="lazy" decoding="async"></div>
       <span class="course-topic-meta">BIM &amp; Project Management</span>
       <h3>MS Project Training</h3>
       <p style="color: var(--muted); font-size: .9375rem; margin-bottom: .85rem;">Looking for MS Project training in Ahmedabad? Cube CAD Center offers a comprehensive Microsoft Project course, covering project planning, scheduling, resource allocation, cost management, tracking, and reporting. Learn to effectively manage projects with industry-standard project management tools used in construction, engineering, IT, and business sectors.</p><ul><li>Project Scheduling &amp; Task Management</li><li>Resource Allocation &amp; Cost Control</li><li>Risk Assessment &amp; Progress Tracking</li></ul>
@@ -261,32 +243,5 @@
             </div>
         </div>
     <div class="footer-legal max-w-7xl mx-auto px-8 mt-8"><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a></div></footer>
-<script>
-        // High-performance native scroll animations using IntersectionObserver
-        document.addEventListener('DOMContentLoaded', () => {
-            if ('IntersectionObserver' in window) {
-                const observer = new IntersectionObserver((entries, obs) => {
-                    entries.forEach(entry => {
-                        if (entry.isIntersecting) {
-                            entry.target.classList.add('is-visible');
-                            obs.unobserve(entry.target);
-                        }
-                    });
-                }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
-
-                document.querySelectorAll('section').forEach((section, idx) => {
-                    if (idx > 0) {
-                        section.classList.add('fade-in-section');
-                        observer.observe(section);
-                    }
-                });
-
-                // Safety timeout fallback
-                setTimeout(() => {
-                    document.querySelectorAll('.fade-in-section:not(.is-visible)').forEach(sec => sec.classList.add('is-visible'));
-                }, 250);
-            }
-        });
-    </script>
 </body>
 </html>

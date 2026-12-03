@@ -29,20 +29,10 @@
             border: 1px solid #E2E2E5;
             contain: layout style;
         }
-
-        html.js .fade-in-section {
-            opacity: 0;
-            transform: translateY(30px);
-            transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        html.js .fade-in-section.is-visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
     </style>
 
-    <link rel="stylesheet" href="/assets/css/ux.css?v=20261203">
-    <script defer src="/assets/js/ux.js?v=20261203"></script>
+    <link rel="stylesheet" href="/assets/css/ux.css?v=20261203b">
+    <script defer src="/assets/js/ux.js?v=20261203b"></script>
 </head>
 <body class="bg-background antialiased text-on-surface flex flex-col min-h-screen">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -186,32 +176,5 @@
             </div>
         </div>
     <div class="footer-legal max-w-7xl mx-auto px-8 mt-8"><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a></div></footer>
-<script>
-        // High-performance native scroll animations using IntersectionObserver
-        document.addEventListener('DOMContentLoaded', () => {
-            if ('IntersectionObserver' in window) {
-                const observer = new IntersectionObserver((entries, obs) => {
-                    entries.forEach(entry => {
-                        if (entry.isIntersecting) {
-                            entry.target.classList.add('is-visible');
-                            obs.unobserve(entry.target);
-                        }
-                    });
-                }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
-
-                document.querySelectorAll('section').forEach((section, idx) => {
-                    if (idx > 0) {
-                        section.classList.add('fade-in-section');
-                        observer.observe(section);
-                    }
-                });
-
-                // Safety timeout fallback
-                setTimeout(() => {
-                    document.querySelectorAll('.fade-in-section:not(.is-visible)').forEach(sec => sec.classList.add('is-visible'));
-                }, 250);
-            }
-        });
-    </script>
 </body>
 </html>

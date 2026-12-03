@@ -34,7 +34,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
-const sqlite3 = require('sqlite3').verbose();
+const { createDb } = require('./db-adapter');
 
 // ─── CONFIGURATION ───
 const PORT = process.env.PORT || 3000;
@@ -252,22 +252,28 @@ function auditFrontendSecrets() {
     console.log('CHECK 1: Frontend Static Secrets & Credential Audit');
     console.log('================================================================');
 
-    const frontendFiles = [
-        'index.html',
-        'admin.html',
-        'caller.html',
-        'explore.html',
-        'syllabus-architectural.html',
-        'syllabus-mechanical.html',
-        'syllabus-mep.html',
-        'syllabus-structural.html',
-        'firebase-service.js'
+    function collectFiles(dir, prefix = '') {
+        if (!fs.existsSync(dir)) return [];
+        const entries = [];
+        for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+            const rel = prefix ? path.posix.join(prefix, ent.name) : ent.name;
+            const full = path.join(dir, ent.name);
+            if (ent.isDirectory()) entries.push(...collectFiles(full, rel));
+            else if (/\.(html|js)$/i.test(ent.name)) entries.push({ label: rel, filePath: full });
+        }
+        return entries;
+    }
+
+    const scanTargets = [
+        ...collectFiles(path.resolve(__dirname, 'public'), 'public'),
+        { label: 'firebase-service.js', filePath: path.resolve(__dirname, 'firebase-service.js') }
     ];
 
     let foundHardcodedSecrets = [];
 
-    for (const filename of frontendFiles) {
-        const filePath = path.resolve(__dirname, filename);
+    for (const target of scanTargets) {
+        const filename = target.label;
+        const filePath = target.filePath;
         if (!fs.existsSync(filePath)) continue;
 
         const content = fs.readFileSync(filePath, 'utf8');
@@ -384,7 +390,7 @@ async function auditPasswordStorage() {
         return;
     }
 
-    const db = new sqlite3.Database(dbPath);
+    const db = createDb(dbPath);
 
     await new Promise((resolve) => {
         // 1. Callers table check: telecallers MUST NOT have plaintext passwords stored in SQLite
@@ -811,26 +817,27 @@ async function auditCallerScopingAndTampering(adminHeaders, studentHeaders) {
     const c1Headers = { 'Authorization': `Bearer ${loginC1.body.token}` };
     const c2Headers = { 'Authorization': `Bearer ${loginC2.body.token}` };
 
-    // Helper to get upcoming weekday within next 7 days (server restricts booking window)
+    // Helper to get upcoming weekday within next 7 days in Asia/Kolkata timezone
     function getUpcomingValidDate() {
-        const d = new Date();
-        d.setDate(d.getDate() + 2);
-        while (d.getDay() === 0) {
-            d.setDate(d.getDate() + 1);
+        const d = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
+        const dfDay = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', weekday: 'short' });
+        const dfDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' });
+        let candidate = d;
+        if (dfDay.format(candidate) === 'Sun') {
+            candidate = new Date(candidate.getTime() + 24 * 60 * 60 * 1000);
         }
-        const pad = n => String(n).padStart(2, '0');
-        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        return dfDate.format(candidate);
     }
 
     // Book 2 Appointments
     const validBookingDate = getUpcomingValidDate();
     const appt1Res = await httpRequest({ path: '/api/appointments', method: 'POST', headers: studentHeaders }, {
         name: 'Audit Lead 1', email: `${TEST_RUN_TAG}_lead1@example.com`, phone: '9876590001',
-        program: 'AutoCAD', branch: 'Ahmedabad Main', date: validBookingDate, time_slot: '10:00 AM'
+        program: 'AutoCAD', branch: 'Satellite Branch', date: validBookingDate, timeSlot: '10:00 AM', time_slot: '10:00 AM', consent: true
     });
     const appt2Res = await httpRequest({ path: '/api/appointments', method: 'POST', headers: studentHeaders }, {
         name: 'Audit Lead 2', email: `${TEST_RUN_TAG}_lead2@example.com`, phone: '9876590002',
-        program: 'SolidWorks', branch: 'Ahmedabad Main', date: validBookingDate, time_slot: '11:00 AM'
+        program: 'Solidworks Training', branch: 'Bopal Branch', date: validBookingDate, timeSlot: '11:00 AM', time_slot: '11:00 AM', consent: true
     });
 
     const appt1Id = appt1Res.body && appt1Res.body.appointment ? appt1Res.body.appointment.id : (appt1Res.body ? appt1Res.body.appointmentId : null);
@@ -838,6 +845,11 @@ async function auditCallerScopingAndTampering(adminHeaders, studentHeaders) {
 
     if (appt1Id) tempCleanupRegistry.appointmentIds.push(appt1Id);
     if (appt2Id) tempCleanupRegistry.appointmentIds.push(appt2Id);
+
+    if (!appt1Id || !appt2Id) {
+        recordResult(false, 'Provision test appointments for caller scoping audit', `Appt1 HTTP ${appt1Res.status}, Appt2 HTTP ${appt2Res.status}`);
+        return;
+    }
 
     // Create 2 Customers
     const cust1Res = await httpRequest({ path: '/api/admin/customers', method: 'POST', headers: adminHeaders }, {
@@ -1050,7 +1062,7 @@ async function performSafeCleanup(adminHeaders) {
     }
 
     // 2. Direct SQLite cleanup ONLY for temporary test data created with this audit's prefix
-    const db = new sqlite3.Database(dbPath);
+    const db = createDb(dbPath);
     await new Promise((resolve) => {
         db.serialize(() => {
             // Delete only records created with the sec_audit prefix

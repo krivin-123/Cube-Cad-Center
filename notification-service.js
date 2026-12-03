@@ -96,7 +96,7 @@ class NotificationService {
 
         this.siteUrl = (process.env.SITE_URL || 'https://cubecadcenter.co').replace(/\/+$/, '');
         this.emailFrom = process.env.EMAIL_FROM || 'Cube Cad Center <noreply@cubecadcenter.co>';
-        this.replyTo = process.env.EMAIL_REPLY_TO || 'info@cubecadcenter.co';
+        this.replyTo = process.env.EMAIL_REPLY_TO || 'info@cubecadcenter.com';
         this.adminEmail = process.env.ADMIN_EMAIL || 'cubecadcenter0711@gmail.com';
         this.adminPhone = process.env.ADMIN_PHONE || '';
 
@@ -336,7 +336,7 @@ class NotificationService {
                 <a href="https://wa.me/919978999694?text=Hi%20Cube%20Cad%20Center%2C%20regarding%20my%20appointment%20${escapeHtml(appointmentId)}" style="display:inline-block;background:#25D366;color:#FFFFFF;text-decoration:none;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:700;">Chat on WhatsApp</a>
             </div>
             <p style="font-size:13px;color:#64748B;line-height:1.6;margin:0;">
-                Need to reschedule or have questions? Call us at <a href="tel:+919978999694" style="color:#0047AB;font-weight:600;">+91 99789 99694</a> or email <a href="mailto:info@cubecadcenter.co" style="color:#0047AB;">info@cubecadcenter.co</a>.
+                Need to reschedule or have questions? Call us at <a href="tel:+919978999694" style="color:#0047AB;font-weight:600;">+91 99789 99694</a> or email <a href="mailto:info@cubecadcenter.com" style="color:#0047AB;">info@cubecadcenter.com</a>.
             </p>
         </div>
         <div style="padding-top:20px;border-top:1px solid #E2E8F0;text-align:center;font-size:12px;color:#94A3B8;">

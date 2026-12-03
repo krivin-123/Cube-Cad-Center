@@ -19,7 +19,7 @@ const menu = () => `<details class="program-menu"><summary>Programs <span aria-h
 
 function disciplineCard(p, { eager = false, isHomepage = false } = {}) {
     return `<article class="program-card" data-program="${esc(p.id)}">
-      ${imgTag(p.image.id, { cls: 'program-image', sizes: isHomepage ? '(max-width: 1023px) 100vw, 380px' : '(max-width: 640px) 100vw, 560px', alt: '', lazy: !eager, eager })}
+      <div class="program-media">${imgTag(p.image.id, { cls: 'program-image', sizes: isHomepage ? '(max-width: 1023px) 100vw, 380px' : '(max-width: 640px) 100vw, 560px', alt: '', lazy: !eager, eager })}</div>
       <div class="program-card-body"><span class="program-count">${p.courses.length} courses</span><h3>${esc(p.name)}</h3><p>${esc(p.description)}</p>
       <h4>Courses covered</h4><p class="program-software">${p.courses.map(c => esc(c.name)).join(' · ')}</p>
       <h4>Key topics</h4>${bullets(p.highlights)}<a class="btn-secondary" href="${disciplineUrl(p)}" aria-label="Explore ${esc(p.name)} program">Explore program</a></div></article>`;
@@ -29,7 +29,7 @@ function softwareCard(c) {
     const sharedBadge = c.isSharedSyllabus ? `<p class="course-topic-note">Shared syllabus covering SolidWorks, Creo, Inventor &amp; Fusion 360.</p>` : '';
     const summaryText = c.description ? `<p style="color: var(--muted); font-size: .9375rem; margin-bottom: .85rem;">${esc(c.description)}</p>` : '';
     return `<article data-course="${esc(c.slug)}" class="course-topic">
-      ${imgTag(c.image.id, { cls: 'course-topic-image', sizes: '(max-width: 640px) 100vw, 560px', alt: '', lazy: true })}
+      <div class="course-topic-media">${imgTag(c.image.id, { cls: 'course-topic-image', sizes: '(max-width: 640px) 100vw, 560px', alt: '', lazy: true })}</div>
       <span class="course-topic-meta">${esc(c.category)}</span>
       <h3>${esc(c.name)}</h3>
       ${sharedBadge}${summaryText}${bullets(c.highlights)}
@@ -118,7 +118,7 @@ for (const p of programs) {
         : '';
 
     const nestedCourseCards = p.courses.map(c => {
-        const thumbHtml = c.image ? imgTag(c.image.id, { cls: 'course-topic-image', sizes: '(max-width: 640px) 100vw, 560px', alt: '', lazy: true }) : '';
+        const thumbHtml = c.image ? `<div class="course-topic-media">${imgTag(c.image.id, { cls: 'course-topic-image', sizes: '(max-width: 640px) 100vw, 560px', alt: '', lazy: true })}</div>` : '';
         const noteHtml = c.note ? `<p class="course-topic-note">${esc(c.note)}</p>` : '';
         const actionHtml = c.courseRoute
             ? `<div class="course-topic-actions"><a class="btn-secondary" href="${c.courseRoute}" aria-label="View full ${esc(c.name)} syllabus and schedule">View full course syllabus</a></div>`

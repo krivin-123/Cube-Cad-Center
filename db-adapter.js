@@ -38,6 +38,7 @@ function createDb(dbPath = './database.sqlite') {
         }
 
         const rawDb = new DatabaseSync(targetPath);
+        rawDb.exec('PRAGMA busy_timeout = 5000;');
         rawDb.exec('PRAGMA journal_mode = WAL;');
         rawDb.exec('PRAGMA foreign_keys = ON;');
 

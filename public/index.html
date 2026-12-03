@@ -197,8 +197,8 @@
             gap: 6px;
         }
     </style>
-    <link rel="stylesheet" href="/assets/css/ux.css?v=20261203">
-    <script defer src="/assets/js/ux.js?v=20261203"></script>
+    <link rel="stylesheet" href="/assets/css/ux.css?v=20261203b">
+    <script defer src="/assets/js/ux.js?v=20261203b"></script>
 </head>
 <body class="bg-background antialiased text-on-surface blueprint-grid min-h-screen relative z-0">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -398,17 +398,17 @@
 
 <!-- featured-programs:start -->
 <div class="program-grid" id="course-grid"><article class="program-card" data-program="architectural">
-      <img class="program-image" src="/assets/images/programs/architectural-design-1200.webp" srcset="/assets/images/programs/architectural-design-600.webp 600w, /assets/images/programs/architectural-design-1200.webp 1200w" sizes="(max-width: 1023px) 100vw, 380px" alt="" width="1200" height="800" loading="lazy" decoding="async">
+      <div class="program-media"><img class="program-image" src="/assets/images/programs/architectural-design-1200.webp" srcset="/assets/images/programs/architectural-design-600.webp 600w, /assets/images/programs/architectural-design-1200.webp 1200w" sizes="(max-width: 1023px) 100vw, 380px" alt="" width="1200" height="800" loading="lazy" decoding="async"></div>
       <div class="program-card-body"><span class="program-count">4 courses</span><h3>Architectural Design</h3><p>Turn building concepts into technical drawings, BIM models and realistic visual presentations.</p>
       <h4>Courses covered</h4><p class="program-software">AutoCAD · Revit Architecture · SketchUp · V-Ray</p>
       <h4>Key topics</h4><ul><li>Plans, elevations and sections</li><li>Parametric building models</li><li>Rendering and walkthroughs</li></ul><a class="btn-secondary" href="/syllabus-architectural" aria-label="Explore Architectural Design program">Explore program</a></div></article>
 <article class="program-card" data-program="mechanical">
-      <img class="program-image" src="/assets/images/programs/mechanical-design-1200.webp" srcset="/assets/images/programs/mechanical-design-600.webp 600w, /assets/images/programs/mechanical-design-1200.webp 1200w" sizes="(max-width: 1023px) 100vw, 380px" alt="" width="1200" height="800" loading="lazy" decoding="async">
+      <div class="program-media"><img class="program-image" src="/assets/images/programs/mechanical-design-1200.webp" srcset="/assets/images/programs/mechanical-design-600.webp 600w, /assets/images/programs/mechanical-design-1200.webp 1200w" sizes="(max-width: 1023px) 100vw, 380px" alt="" width="1200" height="800" loading="lazy" decoding="async"></div>
       <div class="program-card-body"><span class="program-count">9 courses</span><h3>Mechanical Design</h3><p>Explore component and product design, assemblies, manufacturing and engineering analysis.</p>
       <h4>Courses covered</h4><p class="program-software">AutoCAD · SolidWorks · Creo · NX CAD CAM · Inventor · Fusion 360 · CATIA · ANSYS · GD&amp;T</p>
       <h4>Key topics</h4><ul><li>Parametric parts and assemblies</li><li>Product and manufacturing workflows</li><li>Simulation and dimensional tolerances</li></ul><a class="btn-secondary" href="/syllabus-mechanical" aria-label="Explore Mechanical Design program">Explore program</a></div></article>
 <article class="program-card" data-program="structural">
-      <img class="program-image" src="/assets/images/programs/building-information-modeling-bim-1200.webp" srcset="/assets/images/programs/building-information-modeling-bim-600.webp 600w, /assets/images/programs/building-information-modeling-bim-1200.webp 1200w" sizes="(max-width: 1023px) 100vw, 380px" alt="" width="1200" height="800" loading="lazy" decoding="async">
+      <div class="program-media"><img class="program-image" src="/assets/images/programs/building-information-modeling-bim-1200.webp" srcset="/assets/images/programs/building-information-modeling-bim-600.webp 600w, /assets/images/programs/building-information-modeling-bim-1200.webp 1200w" sizes="(max-width: 1023px) 100vw, 380px" alt="" width="1200" height="800" loading="lazy" decoding="async"></div>
       <div class="program-card-body"><span class="program-count">8 courses</span><h3>Building Information Modeling (BIM)</h3><p>Connect building design, structural analysis, MEP coordination and project planning.</p>
       <h4>Courses covered</h4><p class="program-software">AutoCAD · Revit Architecture · Revit Structure · Revit MEP · ETABS · STAAD.Pro · Navisworks · MS Project</p>
       <h4>Key topics</h4><ul><li>Architectural, structural and MEP models</li><li>Clash detection and 4D simulation</li><li>Structural analysis and scheduling</li></ul><a class="btn-secondary" href="/syllabus-structural" aria-label="Explore Building Information Modeling (BIM) program">Explore program</a></div></article></div>
@@ -1077,32 +1077,6 @@
                 }
             }, { passive: true });
             updateScrollUI();
-
-            // 4. Silky-Smooth GPU Reveal for Cards (IntersectionObserver)
-            if ('IntersectionObserver' in window) {
-                const revealObserver = new IntersectionObserver((entries, obs) => {
-                    entries.forEach(entry => {
-                        if (entry.isIntersecting) {
-                            entry.target.classList.add('is-revealed');
-                            obs.unobserve(entry.target);
-                        }
-                    });
-                }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
-
-                document.querySelectorAll('.course-card, section:not(#hero) .surface-card:not(.course-card)').forEach(card => {
-                    card.classList.add('fade-up-card');
-                    revealObserver.observe(card);
-                });
-
-                // Safety timeout fallback: if IntersectionObserver stalls or is forced not to fire, reveal elements
-                setTimeout(() => {
-                    document.querySelectorAll('.fade-up-card:not(.is-revealed)').forEach(card => card.classList.add('is-revealed'));
-                }, 250);
-            } else {
-                document.querySelectorAll('.course-card, .surface-card').forEach(card => {
-                    card.classList.add('is-revealed');
-                });
-            }
         });
 
         // 5. High-Performance Lightweight Hero Waves Canvas
@@ -1129,7 +1103,7 @@
                 height = canvas.parentElement.clientHeight;
                 canvas.width = width * dpr;
                 canvas.height = height * dpr;
-                ctx.scale(dpr, dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
                 initPoints();
             }
 
@@ -1222,37 +1196,6 @@
         })();
     </script>
     <script>
-        // Course Filter Logic
-        document.addEventListener('DOMContentLoaded', () => {
-            const filterBtns = document.querySelectorAll('.filter-btn');
-            const courseCards = document.querySelectorAll('.course-card');
-
-            filterBtns.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    // Update active button styling
-                    filterBtns.forEach(b => {
-                        b.classList.remove('bg-on-surface', 'text-surface');
-                        b.classList.add('bg-surface-variant', 'text-on-surface');
-                    });
-                    btn.classList.remove('bg-surface-variant', 'text-on-surface');
-                    btn.classList.add('bg-on-surface', 'text-surface');
-
-                    // Filter courses
-                    const filterValue = btn.getAttribute('data-filter');
-
-                    courseCards.forEach(card => {
-                        if (filterValue === 'all' || card.getAttribute('data-category') === filterValue) {
-                            card.style.display = 'flex';
-                            // Add a small fade-in animation when showing
-                            card.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: 'forwards' });
-                        } else {
-                            card.style.display = 'none';
-                        }
-                    });
-                });
-            });
-        });
-
         // Mobile Menu Logic
         document.addEventListener('DOMContentLoaded', () => {
             const menuBtn = document.getElementById('mobile-menu-btn');

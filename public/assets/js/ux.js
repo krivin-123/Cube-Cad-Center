@@ -155,4 +155,126 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         matchMedia('(min-width: 1024px)').addEventListener('change', event => { if (event.matches) closeMobileMenu(); });
     }
+
+    initRevealMotion();
 });
+
+function initRevealMotion() {
+    const prefersReduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced || !('IntersectionObserver' in window)) return;
+
+    const selectors = [
+        'main .program-card',
+        'main .course-topic',
+        'main .detail-section-card',
+        'main .course-advice',
+        '#why-choose-us .surface-card',
+        '#projects .group',
+        '#about > div > div',
+        '#faq .accordion-item',
+        '#appt-form-view',
+        'main > section:not(#hero):not(.program-detail):not(.program-intro) > div:first-child'
+    ];
+
+    const targets = [...new Set([...document.querySelectorAll(selectors.join(','))])]
+        .filter(el => !el.querySelector('#stat-programs-val') && !el.closest('.hidden'));
+    if (!targets.length) return;
+
+    const viewBottom = (window.innerHeight || document.documentElement.clientHeight) * 0.96;
+    const pending = [];
+
+    targets.forEach(el => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < viewBottom) {
+            el.setAttribute('data-reveal', 'visible');
+        } else {
+            el.setAttribute('data-reveal', 'pending');
+            pending.push(el);
+        }
+    });
+
+    if (!pending.length) return;
+    document.documentElement.classList.add('motion-ready');
+
+    let ioAlive = false;
+    let remaining = new Set(pending);
+    let scrollTicking = false;
+
+    const revealElement = (el, delayMs = 0) => {
+        if (!remaining.has(el)) return;
+        remaining.delete(el);
+        if (delayMs > 0) el.style.setProperty('--reveal-delay', `${delayMs}ms`);
+        el.setAttribute('data-reveal', 'visible');
+        if (delayMs > 0) {
+            setTimeout(() => { el.style.removeProperty('--reveal-delay'); }, delayMs + 480);
+        }
+    };
+
+    const revealInViewport = () => {
+        const thresholdY = (window.innerHeight || document.documentElement.clientHeight) * 0.98;
+        let batchIdx = 0;
+        for (const el of [...remaining]) {
+            const rect = el.getBoundingClientRect();
+            if (rect.top <= thresholdY) {
+                revealElement(el, Math.min(batchIdx++, 5) * 55);
+            }
+        }
+        if (remaining.size === 0) {
+            window.removeEventListener('scroll', onScroll);
+        }
+    };
+
+    const onScroll = () => {
+        if (scrollTicking || remaining.size === 0) return;
+        scrollTicking = true;
+        requestAnimationFrame(() => {
+            scrollTicking = false;
+            revealInViewport();
+        });
+    };
+
+    const io = new IntersectionObserver((entries) => {
+        ioAlive = true;
+        let batchIdx = 0;
+        entries.forEach(entry => {
+            if (entry.target === probe) {
+                io.unobserve(probe);
+                probe.remove();
+                return;
+            }
+            if (entry.isIntersecting) {
+                revealElement(entry.target, Math.min(batchIdx++, 5) * 55);
+                io.unobserve(entry.target);
+            }
+        });
+        if (remaining.size === 0) {
+            io.disconnect();
+            window.removeEventListener('scroll', onScroll);
+        }
+    }, { threshold: 0, rootMargin: '0px 0px -20px 0px' });
+
+    const probe = document.createElement('span');
+    probe.setAttribute('aria-hidden', 'true');
+    probe.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;';
+    document.body.appendChild(probe);
+    io.observe(probe);
+
+    pending.forEach(el => io.observe(el));
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('hashchange', () => setTimeout(revealInViewport, 40));
+    document.addEventListener('focusin', event => {
+        const node = event.target?.closest?.('[data-reveal="pending"]');
+        if (node) revealElement(node, 0);
+    });
+    if (window.location.hash) setTimeout(revealInViewport, 60);
+
+    // If IntersectionObserver is stubbed/stalled and never fires, reveal immediately
+    setTimeout(() => {
+        if (!ioAlive) {
+            probe.remove();
+            for (const el of [...remaining]) revealElement(el, 0);
+            io.disconnect();
+            window.removeEventListener('scroll', onScroll);
+        }
+    }, 500);
+}

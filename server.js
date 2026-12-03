@@ -6,6 +6,7 @@ const firestoreService = require('./firestore-service');
 const cors = require('cors');
 const bodyParser = require('body-parser');
 const jwt = require('jsonwebtoken');
+const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const https = require('https');
@@ -3401,13 +3402,16 @@ app.get('/api/admin/caller-activities', authenticateAdmin, (req, res) => {
     });
 });
 
-// 404 Catch-All for undefined routes (serves 404 page for HTML or 404 status)
+// 404 Catch-All for undefined routes (JSON for /api/*, 404 page for HTML requests)
 app.use((req, res) => {
+    if (req.path === '/api' || req.path.startsWith('/api/')) {
+        return res.status(404).json({ error: 'Not Found' });
+    }
     const notFoundPath = path.join(__dirname, 'public', '404.html');
     if (req.accepts('html') && fs.existsSync(notFoundPath)) {
         return res.status(404).sendFile(notFoundPath);
     }
-    res.status(404).send('Not Found');
+    res.status(404).type('text/plain').send('Not Found');
 });
 
 // Start the server (Export for Vercel Serverless Function & Start listener if run directly)
