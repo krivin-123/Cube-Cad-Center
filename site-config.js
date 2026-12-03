@@ -21,7 +21,7 @@ const SITE_CONFIG = {
     // Keep null until verified. Cards with null/empty values are hidden automatically.
     stats: {
         studentsTrained: null,      // TODO: e.g. "5,000+" (Leave null if unverified)
-        programsOffered: 5, // Program families from the official program navigation
+        programsOffered: 22, // 5 career discipline programs + 17 software training programs
         yearsInAhmedabad: null,     // TODO: e.g. "10+" (Leave null if unverified)
         careerSupport: null         // TODO: e.g. "Placement Assistance" (Leave null if unverified)
     },

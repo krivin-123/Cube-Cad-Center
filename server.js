@@ -1167,7 +1167,30 @@ const VALID_SERVICES = [
     'General Career & Course Counseling',
     'Free Demo Class',
     'Campus Tour & Lab Visit',
-    'Campus Tour'
+    'Campus Tour',
+    'Architectural Design',
+    'Interior Design',
+    'Building Information Modeling BIM',
+    'Building Information Modeling (BIM)',
+    'Mechanical Design',
+    'HVAC / MEP Design',
+    'AutoCAD Training',
+    'Revit Architecture Training',
+    'Revit Structure Training',
+    'Revit MEP Training',
+    'Google Sketchup Training',
+    'Lumion Training',
+    'V-Ray Training',
+    '3DS Max Training',
+    'E Tabs Training',
+    'Staad.Pro Training',
+    'Navisworks Training',
+    'Solidworks Training',
+    'CATIA Training',
+    'Nx CAD CAM Training',
+    'G D & T Training',
+    'Ansys Training',
+    'MS Project Training'
 ];
 
 // --- Public: Check Appointment Slot Availability (Capacity: Max 3 users/slot, Asia/Kolkata timezone) ---

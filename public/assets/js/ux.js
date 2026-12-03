@@ -1,4 +1,4 @@
-/* Accessible modal lifecycle shared by authentication and appointments. */
+/* Accessible modal lifecycle, program navigation (hover + click + keyboard), and curriculum helpers. */
 window.SiteDialog = (() => {
     let active = null;
     let opener = null;
@@ -50,15 +50,96 @@ window.SiteDialog = (() => {
 
 document.addEventListener('DOMContentLoaded', () => {
     const programMenus = [...document.querySelectorAll('.program-menu')];
+    const finePointerQuery = typeof matchMedia === 'function' ? matchMedia('(hover: hover) and (pointer: fine)') : null;
+
+    programMenus.forEach(menu => {
+        const summary = menu.querySelector('summary');
+        let closeTimer = null;
+        let pinnedByClick = false;
+        let lastHoverOpenedAt = 0;
+
+        const clearClose = () => {
+            if (closeTimer) {
+                clearTimeout(closeTimer);
+                closeTimer = null;
+            }
+        };
+
+        menu.addEventListener('mouseenter', () => {
+            if (!finePointerQuery || !finePointerQuery.matches) return;
+            clearClose();
+            if (!menu.open) {
+                menu.open = true;
+                lastHoverOpenedAt = Date.now();
+            }
+        });
+
+        menu.addEventListener('mouseleave', () => {
+            if (!finePointerQuery || !finePointerQuery.matches) return;
+            clearClose();
+            closeTimer = setTimeout(() => {
+                if (!pinnedByClick && !menu.matches(':focus-within')) {
+                    menu.open = false;
+                }
+            }, 140);
+        });
+
+        menu.addEventListener('focusout', () => {
+            setTimeout(() => {
+                if (menu.open && !pinnedByClick && !menu.matches(':focus-within') && !menu.matches(':hover')) {
+                    menu.open = false;
+                }
+            }, 60);
+        });
+
+        if (summary) {
+            summary.addEventListener('click', event => {
+                // Keep menu open if pointer just hovered onto summary and clicked immediately
+                if (finePointerQuery && finePointerQuery.matches && menu.open && (Date.now() - lastHoverOpenedAt < 350)) {
+                    event.preventDefault();
+                    pinnedByClick = true;
+                    return;
+                }
+                pinnedByClick = !menu.open;
+            });
+        }
+
+        menu.addEventListener('toggle', () => {
+            if (!menu.open) {
+                pinnedByClick = false;
+            }
+        });
+    });
+
     document.addEventListener('click', event => {
         programMenus.forEach(menu => { if (!menu.contains(event.target)) menu.open = false; });
     });
+
     document.addEventListener('keydown', event => {
         if (event.key !== 'Escape') return;
         programMenus.forEach(menu => {
-            if (menu.open) { menu.open = false; menu.querySelector('summary').focus(); }
+            if (menu.open) { menu.open = false; menu.querySelector('summary')?.focus(); }
         });
     });
+
+    // Optional Expand/Collapse all weeks button on curriculum schedules
+    const toggleAllBtn = document.querySelector('.schedule-toggle-all');
+    if (toggleAllBtn) {
+        const weeks = [...document.querySelectorAll('details.schedule-week')];
+        const syncLabel = () => {
+            const allOpen = weeks.length > 0 && weeks.every(w => w.open);
+            toggleAllBtn.textContent = allOpen ? 'Collapse all weeks' : 'Expand all weeks';
+            toggleAllBtn.setAttribute('aria-expanded', String(allOpen));
+        };
+        syncLabel();
+        toggleAllBtn.addEventListener('click', () => {
+            const shouldOpen = !weeks.every(w => w.open);
+            weeks.forEach(w => { w.open = shouldOpen; });
+            syncLabel();
+        });
+        weeks.forEach(w => w.addEventListener('toggle', syncLabel));
+    }
+
     document.querySelectorAll('.material-symbols-outlined').forEach(icon => icon.setAttribute('aria-hidden', 'true'));
     const menu = document.getElementById('mobile-menu');
     const toggle = document.getElementById('mobile-menu-btn');

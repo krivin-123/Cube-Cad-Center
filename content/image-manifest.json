@@ -1,0 +1,607 @@
+{
+  "asset_count": 22,
+  "usage": "Use the 1200px variant for detail/large cards and 600px in responsive srcset. Match existing card ratios; check cropping. Do not represent as student work.",
+  "assets": [
+    {
+      "id": "architectural-design",
+      "source_label": "Architectural Design",
+      "source_url": "https://www.cubecadcenter.co/architectural-design",
+      "kind": "discipline",
+      "alt": "Conceptual architectural rendering of a contemporary building with a wireframe overlay",
+      "decorative_alt_option": "",
+      "object_position": "50% 50%",
+      "variants": [
+        {
+          "path": "images/architectural-design-1200.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 260636,
+          "sha256": "52e4ff6f0797442e35612066896816427fc9e87ca72aaba14ab50f5c7d87522e"
+        },
+        {
+          "path": "images/architectural-design-600.webp",
+          "width": 600,
+          "height": 400,
+          "bytes": 80512,
+          "sha256": "eb8d48a45864b0b72be7fc3c44d54b655cdb2958bb67235dee5d251f4e67cc80"
+        }
+      ],
+      "provenance": "AI-generated conceptual illustration using the built-in image_gen tool; not an actual project, software screenshot or technical diagram.",
+      "prompt_id": "architectural-design"
+    },
+    {
+      "id": "interior-design",
+      "source_label": "Interior Design",
+      "source_url": "https://www.cubecadcenter.co/interior-design",
+      "kind": "discipline",
+      "alt": "Conceptual contemporary living-room interior with warm lighting",
+      "decorative_alt_option": "",
+      "object_position": "50% 50%",
+      "variants": [
+        {
+          "path": "images/interior-design-1200.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 194790,
+          "sha256": "d339265cf2ea19c7830edc6b337d3d95f29ae9c5e9cdaf816896244c6da94c03"
+        },
+        {
+          "path": "images/interior-design-600.webp",
+          "width": 600,
+          "height": 400,
+          "bytes": 52904,
+          "sha256": "007b9dc1b499767a21bb57d5ae4aa9864d00b009380b772ea672013fa4656f80"
+        }
+      ],
+      "provenance": "AI-generated conceptual illustration using the built-in image_gen tool; not an actual project, software screenshot or technical diagram.",
+      "prompt_id": "interior-design"
+    },
+    {
+      "id": "building-information-modeling-bim",
+      "source_label": "Building Information Modeling BIM",
+      "source_url": "https://www.cubecadcenter.co/building-information-modeling-bim",
+      "kind": "discipline",
+      "alt": "Conceptual cutaway BIM model combining architecture, structure and building services",
+      "decorative_alt_option": "",
+      "object_position": "50% 50%",
+      "variants": [
+        {
+          "path": "images/building-information-modeling-bim-1200.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 168408,
+          "sha256": "96417c2a13b8ae37a5cc1bf89eeec7f86a6661aaa3a65c174e059d1577c494e2"
+        },
+        {
+          "path": "images/building-information-modeling-bim-600.webp",
+          "width": 600,
+          "height": 400,
+          "bytes": 53134,
+          "sha256": "02d01c7d50205953110e4067aed333d57b0c79bb3636164d6fea38691162c75d"
+        }
+      ],
+      "provenance": "AI-generated conceptual illustration using the built-in image_gen tool; not an actual project, software screenshot or technical diagram.",
+      "prompt_id": "building-information-modeling-bim"
+    },
+    {
+      "id": "mechanical-design",
+      "source_label": "Mechanical Design",
+      "source_url": "https://www.cubecadcenter.co/mechanical-design",
+      "kind": "discipline",
+      "alt": "Conceptual exploded gearbox assembly illustrating mechanical design",
+      "decorative_alt_option": "",
+      "object_position": "50% 50%",
+      "variants": [
+        {
+          "path": "images/mechanical-design-1200.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 85600,
+          "sha256": "f06a62c7fbcb3b9f1095372e1a6be63101902dba1218727ee50dbeeb924e5fc9"
+        },
+        {
+          "path": "images/mechanical-design-600.webp",
+          "width": 600,
+          "height": 400,
+          "bytes": 31942,
+          "sha256": "54b15a90e45879c8323b61ecd921e2c942c40ccd0b7f0add519cd7f7d4666df1"
+        }
+      ],
+      "provenance": "AI-generated conceptual illustration using the built-in image_gen tool; not an actual project, software screenshot or technical diagram.",
+      "prompt_id": "mechanical-design"
+    },
+    {
+      "id": "hvac-mep-design",
+      "source_label": "HVAC / MEP Design",
+      "source_url": "https://www.cubecadcenter.co/hvac-mep-design",
+      "kind": "discipline",
+      "alt": "Conceptual coordinated ventilation ducts, pipes and cable trays",
+      "decorative_alt_option": "",
+      "object_position": "50% 50%",
+      "variants": [
+        {
+          "path": "images/hvac-mep-design-1200.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 153300,
+          "sha256": "f0a37c2dc592e6336f868001cc98c15da406d3379ed715f2b2670db6765b124b"
+        },
+        {
+          "path": "images/hvac-mep-design-600.webp",
+          "width": 600,
+          "height": 400,
+          "bytes": 52850,
+          "sha256": "c4fa1f1a22b2eccbdd7bf11efc9a8fafacd2ce72773ed854f4f8162f5f7adefe"
+        }
+      ],
+      "provenance": "AI-generated conceptual illustration using the built-in image_gen tool; not an actual project, software screenshot or technical diagram.",
+      "prompt_id": "hvac-mep-design"
+    },
+    {
+      "id": "autocad-training",
+      "source_label": "AutoCAD Training",
+      "source_url": "https://www.cubecadcenter.co/autocad-training",
+      "kind": "software-training",
+      "alt": "Architectural drafting concept with a floor plan and a small building model",
+      "decorative_alt_option": "",
+      "object_position": "50% 50%",
+      "variants": [
+        {
+          "path": "images/autocad-training-1200.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 124052,
+          "sha256": "3dfc5b68dc4b54ce38f421979f1f75328a26fa089a7a8eea3b5d979360066ea8"
+        },
+        {
+          "path": "images/autocad-training-600.webp",
+          "width": 600,
+          "height": 400,
+          "bytes": 40648,
+          "sha256": "6a9ce9625c3f69d558b6d1096550b5b65a96dc1d2a4676dcacd8dcaf606630ee"
+        }
+      ],
+      "provenance": "AI-generated conceptual illustration using the built-in image_gen tool; not an actual project, software screenshot or technical diagram.",
+      "prompt_id": "autocad-training"
+    },
+    {
+      "id": "revit-architecture-training",
+      "source_label": "Revit Architecture Training",
+      "source_url": "https://www.cubecadcenter.co/revit-architecture-training",
+      "kind": "software-training",
+      "alt": "Conceptual architectural model transitioning into a finished building",
+      "decorative_alt_option": "",
+      "object_position": "50% 50%",
+      "variants": [
+        {
+          "path": "images/revit-architecture-training-1200.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 198802,
+          "sha256": "a74daa4841b38a7dbe7dbd17c69e1e642618d6f1a9e0a50c24960dcc4782baa0"
+        },
+        {
+          "path": "images/revit-architecture-training-600.webp",
+          "width": 600,
+          "height": 400,
+          "bytes": 60924,
+          "sha256": "891dd56194fd381fda41a84826fc05ade612f7393af53dcf6f02589363ce2bc9"
+        }
+      ],
+      "provenance": "AI-generated conceptual illustration using the built-in image_gen tool; not an actual project, software screenshot or technical diagram.",
+      "prompt_id": "revit-architecture-training"
+    },
+    {
+      "id": "revit-structure-training",
+      "source_label": "Revit Structure Training",
+      "source_url": "https://www.cubecadcenter.co/revit-structure-training",
+      "kind": "software-training",
+      "alt": "Conceptual structural building frame with beams, slabs and columns",
+      "decorative_alt_option": "",
+      "object_position": "50% 50%",
+      "variants": [
+        {
+          "path": "images/revit-structure-training-1200.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 154828,
+          "sha256": "63041cfba0d430015ee09e7badabf9d414a69cf11f0d13eee85860e9c3d3a8ed"
+        },
+        {
+          "path": "images/revit-structure-training-600.webp",
+          "width": 600,
+          "height": 400,
+          "bytes": 42884,
+          "sha256": "35a2d3ac7ed7a3af0f1f8cc631b9e585e61bea2407b6d4548044e583853e599d"
+        }
+      ],
+      "provenance": "AI-generated conceptual illustration using the built-in image_gen tool; not an actual project, software screenshot or technical diagram.",
+      "prompt_id": "revit-structure-training"
+    },
+    {
+      "id": "revit-mep-training",
+      "source_label": "Revit MEP Training",
+      "source_url": "https://www.cubecadcenter.co/revit-mep-training",
+      "kind": "software-training",
+      "alt": "Conceptual building-services model with HVAC ducts and piping",
+      "decorative_alt_option": "",
+      "object_position": "50% 50%",
+      "variants": [
+        {
+          "path": "images/revit-mep-training-1200.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 150928,
+          "sha256": "a1270e7712b00faa898c80ad6cf8bf9fbcadd44bacc86f45301397814897bd9d"
+        },
+        {
+          "path": "images/revit-mep-training-600.webp",
+          "width": 600,
+          "height": 400,
+          "bytes": 46138,
+          "sha256": "094d9d340e96f7e1d1bfd601bdfb0ec37b823125076da5b91171e72cfe6f88db"
+        }
+      ],
+      "provenance": "AI-generated conceptual illustration using the built-in image_gen tool; not an actual project, software screenshot or technical diagram.",
+      "prompt_id": "revit-mep-training"
+    },
+    {
+      "id": "google-sketchup-training",
+      "source_label": "Google Sketchup Training",
+      "source_url": "https://www.cubecadcenter.co/google-sketchup-training",
+      "kind": "software-training",
+      "alt": "Conceptual house massing model illustrating architectural modeling",
+      "decorative_alt_option": "",
+      "object_position": "50% 50%",
+      "variants": [
+        {
+          "path": "images/google-sketchup-training-1200.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 134370,
+          "sha256": "b28b8977565debb8c3d94ba2338ce0871a1a7feedfc62687d71f8b94e021c7fa"
+        },
+        {
+          "path": "images/google-sketchup-training-600.webp",
+          "width": 600,
+          "height": 400,
+          "bytes": 41258,
+          "sha256": "6bf927f172e8503835ccea710b1898cd80b62ab46e07030cd3dcb5c0f7bc4b17"
+        }
+      ],
+      "provenance": "AI-generated conceptual illustration using the built-in image_gen tool; not an actual project, software screenshot or technical diagram.",
+      "prompt_id": "google-sketchup-training"
+    },
+    {
+      "id": "lumion-training",
+      "source_label": "Lumion Training",
+      "source_url": "https://www.cubecadcenter.co/lumion-training",
+      "kind": "software-training",
+      "alt": "Conceptual sunlit courtyard visualization with landscaped planting",
+      "decorative_alt_option": "",
+      "object_position": "50% 50%",
+      "variants": [
+        {
+          "path": "images/lumion-training-1200.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 278394,
+          "sha256": "dc11c508dc58f5d6be213cc7a598e3bfe61ddde3a97f8e0ff0a40e253e52737a"
+        },
+        {
+          "path": "images/lumion-training-600.webp",
+          "width": 600,
+          "height": 400,
+          "bytes": 82252,
+          "sha256": "65a8df0e36ee34f7495e4fab43c77f8ec9d0eb2e73b407be92d21d394abdf7d0"
+        }
+      ],
+      "provenance": "AI-generated conceptual illustration using the built-in image_gen tool; not an actual project, software screenshot or technical diagram.",
+      "prompt_id": "lumion-training"
+    },
+    {
+      "id": "v-ray-training",
+      "source_label": "V-Ray Training",
+      "source_url": "https://www.cubecadcenter.co/v-ray-training",
+      "kind": "software-training",
+      "alt": "Conceptual interior render illustrating realistic lighting and materials",
+      "decorative_alt_option": "",
+      "object_position": "50% 50%",
+      "variants": [
+        {
+          "path": "images/v-ray-training-1200.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 162352,
+          "sha256": "b4697e36fc611473b11b6ae60bbac2511acb62027a6e920eb54e32f216bbee17"
+        },
+        {
+          "path": "images/v-ray-training-600.webp",
+          "width": 600,
+          "height": 400,
+          "bytes": 40224,
+          "sha256": "5f2fca74e0c358d44e5c2b79b75f8921a5d20510c2b1b9dd5ef305921aecad73"
+        }
+      ],
+      "provenance": "AI-generated conceptual illustration using the built-in image_gen tool; not an actual project, software screenshot or technical diagram.",
+      "prompt_id": "v-ray-training"
+    },
+    {
+      "id": "3ds-max-training",
+      "source_label": "3DS Max Training",
+      "source_url": "https://www.cubecadcenter.co/3ds-max-training",
+      "kind": "software-training",
+      "alt": "Conceptual furniture model with a partial polygon wireframe",
+      "decorative_alt_option": "",
+      "object_position": "50% 50%",
+      "variants": [
+        {
+          "path": "images/3ds-max-training-1200.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 143364,
+          "sha256": "36bf8c6a82b318caced3a9510046eb7960c1a5d7e27ff9caf4358b4dd910e878"
+        },
+        {
+          "path": "images/3ds-max-training-600.webp",
+          "width": 600,
+          "height": 400,
+          "bytes": 37646,
+          "sha256": "e5ea1621c004b9775222d5d8ca968d2c5170aa2d53c9b71b50a4c3e9dc044c8a"
+        }
+      ],
+      "provenance": "AI-generated conceptual illustration using the built-in image_gen tool; not an actual project, software screenshot or technical diagram.",
+      "prompt_id": "3ds-max-training"
+    },
+    {
+      "id": "etabs",
+      "source_label": "E Tabs Training",
+      "source_url": "https://www.cubecadcenter.co/etabs",
+      "kind": "software-training",
+      "alt": "Conceptual tower frame illustrating structural analysis",
+      "decorative_alt_option": "",
+      "object_position": "50% 50%",
+      "variants": [
+        {
+          "path": "images/etabs-1200.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 99530,
+          "sha256": "aa9a184c6557e962bb78053585478ea0c5c1068a69ca2aab966e128d9bfaa280"
+        },
+        {
+          "path": "images/etabs-600.webp",
+          "width": 600,
+          "height": 400,
+          "bytes": 35232,
+          "sha256": "bf9dcc10a2fa9bc9b4e6a590e9a01eb5427c6b74a488dbf47c3cb58b85494db4"
+        }
+      ],
+      "provenance": "AI-generated conceptual illustration using the built-in image_gen tool; not an actual project, software screenshot or technical diagram.",
+      "prompt_id": "etabs"
+    },
+    {
+      "id": "staad-pro-training",
+      "source_label": "Staad.Pro Training",
+      "source_url": "https://www.cubecadcenter.co/staad-pro-training",
+      "kind": "software-training",
+      "alt": "Conceptual steel portal-frame structure with roof trusses",
+      "decorative_alt_option": "",
+      "object_position": "50% 50%",
+      "variants": [
+        {
+          "path": "images/staad-pro-training-1200.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 102984,
+          "sha256": "cc118767ea5e793f9c9a74434637ae3d0aab4c3f778f1856e4e326c048d61165"
+        },
+        {
+          "path": "images/staad-pro-training-600.webp",
+          "width": 600,
+          "height": 400,
+          "bytes": 36374,
+          "sha256": "626619dba0dfcd8cf7013125a802b72d27ccdf684eccf435edce9b7d43432624"
+        }
+      ],
+      "provenance": "AI-generated conceptual illustration using the built-in image_gen tool; not an actual project, software screenshot or technical diagram.",
+      "prompt_id": "staad-pro-training"
+    },
+    {
+      "id": "navisworks-training",
+      "source_label": "Navisworks Training",
+      "source_url": "https://www.cubecadcenter.co/navisworks-training",
+      "kind": "software-training",
+      "alt": "Conceptual separated building layers illustrating multidisciplinary coordination",
+      "decorative_alt_option": "",
+      "object_position": "50% 50%",
+      "variants": [
+        {
+          "path": "images/navisworks-training-1200.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 131868,
+          "sha256": "1aed594302fc494ef8785fed9cef3d5bbd71d9001cc159d66c87ccaec8d205a4"
+        },
+        {
+          "path": "images/navisworks-training-600.webp",
+          "width": 600,
+          "height": 400,
+          "bytes": 45284,
+          "sha256": "64d2ed54b27574fa6438f7b6acd15c8503e3049709c0362bf14e9008012d1f65"
+        }
+      ],
+      "provenance": "AI-generated conceptual illustration using the built-in image_gen tool; not an actual project, software screenshot or technical diagram.",
+      "prompt_id": "navisworks-training"
+    },
+    {
+      "id": "solidworks-training",
+      "source_label": "Solidworks Training",
+      "source_url": "https://www.cubecadcenter.co/solidworks-training",
+      "kind": "software-training",
+      "alt": "Conceptual mechanical assembly with a bracket, bearing and housing",
+      "decorative_alt_option": "",
+      "object_position": "50% 50%",
+      "variants": [
+        {
+          "path": "images/solidworks-training-1200.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 80070,
+          "sha256": "5578404236d50347865302f751ad9f46f1076e7d8f4650fab1e2e8d331b164a3"
+        },
+        {
+          "path": "images/solidworks-training-600.webp",
+          "width": 600,
+          "height": 400,
+          "bytes": 28854,
+          "sha256": "a64c7c0d52b08eea81cbc37cbd5e23ed6e55ab39674da9456d5dc60ed29e2833"
+        }
+      ],
+      "provenance": "AI-generated conceptual illustration using the built-in image_gen tool; not an actual project, software screenshot or technical diagram.",
+      "prompt_id": "solidworks-training"
+    },
+    {
+      "id": "catia-training",
+      "source_label": "CATIA Training",
+      "source_url": "https://www.cubecadcenter.co/catia-training",
+      "kind": "software-training",
+      "alt": "Conceptual automotive surface model with a partial modeling grid",
+      "decorative_alt_option": "",
+      "object_position": "50% 50%",
+      "variants": [
+        {
+          "path": "images/catia-training-1200.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 49580,
+          "sha256": "f6b7f865961bc5cee1b674ad13b29af0d4f0d567bc6d36c579d1f4bc256bd484"
+        },
+        {
+          "path": "images/catia-training-600.webp",
+          "width": 600,
+          "height": 400,
+          "bytes": 17782,
+          "sha256": "ccdcef1b58f8f4798863fe7f287f8d6a617481dc30d30f7b15baaeaa6e6c273f"
+        }
+      ],
+      "provenance": "AI-generated conceptual illustration using the built-in image_gen tool; not an actual project, software screenshot or technical diagram.",
+      "prompt_id": "catia-training"
+    },
+    {
+      "id": "nx-cad-cam-training",
+      "source_label": "Nx CAD CAM Training",
+      "source_url": "https://www.cubecadcenter.co/nx-cad-cam-training",
+      "kind": "software-training",
+      "alt": "Conceptual CNC milling tool and aluminum component with toolpath traces",
+      "decorative_alt_option": "",
+      "object_position": "50% 50%",
+      "variants": [
+        {
+          "path": "images/nx-cad-cam-training-1200.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 95606,
+          "sha256": "4f6d50b583d5c7e90b190b699378eabc7d719c0763253e26340b2a240e8a9583"
+        },
+        {
+          "path": "images/nx-cad-cam-training-600.webp",
+          "width": 600,
+          "height": 400,
+          "bytes": 34376,
+          "sha256": "d4826b2ba5f2999fad796a2d22aaf1e1019400ec82e35dcba82e7e762a33a53d"
+        }
+      ],
+      "provenance": "AI-generated conceptual illustration using the built-in image_gen tool; not an actual project, software screenshot or technical diagram.",
+      "prompt_id": "nx-cad-cam-training"
+    },
+    {
+      "id": "g-d-t-training",
+      "source_label": "G D & T Training",
+      "source_url": "https://www.cubecadcenter.co/g-d-t-training",
+      "kind": "software-training",
+      "alt": "Conceptual dimensional inspection of a machined component",
+      "decorative_alt_option": "",
+      "object_position": "50% 50%",
+      "variants": [
+        {
+          "path": "images/g-d-t-training-1200.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 107912,
+          "sha256": "f280492d8435aca33579332812bc2a80dd0a6cee0ce37ed78c6f207e44010efb"
+        },
+        {
+          "path": "images/g-d-t-training-600.webp",
+          "width": 600,
+          "height": 400,
+          "bytes": 35922,
+          "sha256": "4c25fe32d7ee6666703502d6379b52e3edc38b560cea2e4111ef4a0efee6b57f"
+        }
+      ],
+      "provenance": "AI-generated conceptual illustration using the built-in image_gen tool; not an actual project, software screenshot or technical diagram.",
+      "prompt_id": "g-d-t-training"
+    },
+    {
+      "id": "ansys-training",
+      "source_label": "Ansys Training",
+      "source_url": "https://www.cubecadcenter.co/ansys-training",
+      "kind": "software-training",
+      "alt": "Conceptual finite-element mesh and stress-contour visualization",
+      "decorative_alt_option": "",
+      "object_position": "50% 50%",
+      "variants": [
+        {
+          "path": "images/ansys-training-1200.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 83716,
+          "sha256": "491a452a7ee8e08e7c1430c5ba5dc70adc3c5321da7254186eb33763d76e5b44"
+        },
+        {
+          "path": "images/ansys-training-600.webp",
+          "width": 600,
+          "height": 400,
+          "bytes": 25100,
+          "sha256": "308113961af1443908f5570eed68e8c7ffce146d5686517d05586170957bfc72"
+        }
+      ],
+      "provenance": "AI-generated conceptual illustration using the built-in image_gen tool; not an actual project, software screenshot or technical diagram.",
+      "prompt_id": "ansys-training"
+    },
+    {
+      "id": "ms-project-training",
+      "source_label": "MS Project Training",
+      "source_url": "https://www.cubecadcenter.co/ms-project-training",
+      "kind": "software-training",
+      "alt": "Conceptual project timeline beside an architectural model",
+      "decorative_alt_option": "",
+      "object_position": "50% 50%",
+      "variants": [
+        {
+          "path": "images/ms-project-training-1200.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 109830,
+          "sha256": "5b4e7946a0dd957af1d180faae4ec4873e8f80c04d53ae19a0356fe0ce430bd4"
+        },
+        {
+          "path": "images/ms-project-training-600.webp",
+          "width": 600,
+          "height": 400,
+          "bytes": 38322,
+          "sha256": "41ea917cb4a7015de53740378261ee57d87622e6ab33067337e533008477f29c"
+        }
+      ],
+      "provenance": "AI-generated conceptual illustration using the built-in image_gen tool; not an actual project, software screenshot or technical diagram.",
+      "prompt_id": "ms-project-training"
+    }
+  ],
+  "shared_nested_course_images": {
+    "creo": "solidworks-training",
+    "inventor": "solidworks-training",
+    "fusion": "solidworks-training",
+    "fusion-360": "solidworks-training",
+    "photoshop": "interior-design"
+  }
+}

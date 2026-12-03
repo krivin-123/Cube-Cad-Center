@@ -54,5 +54,16 @@ content verification date. `content/program-page.html` is the shared page templa
 Keep generated HTML committed so the site also works without client JavaScript.
 
 The homepage features Architectural Design, Mechanical Design and BIM. The full
-catalog also includes Interior Design and HVAC / MEP Design. The Mechanical Design
-program contains nine courses; this is not the total course count across the site.
+catalog on Explore groups **5 discipline programs + 17 software courses** (22 learning
+options). Each of the 5 disciplines maintains its source course grouping (Architecture 4,
+Interior 6, BIM 8, Mechanical 9, HVAC / MEP 3), while each of the 17 software entries
+renders its dedicated syllabus page under `public/courses/<slug>.html` (Solidworks Training
+presents the combined SolidWorks, Creo, Inventor & Fusion 360 curriculum; Photoshop retains
+its contextual topics within Interior Design without a separate catalogue page).
+
+## Course Illustrations Provenance
+
+The 44 responsive WebP assets under `public/assets/images/programs/` (600px and 1200px)
+are AI-generated conceptual illustrations (`content/image-manifest.json`). They are not
+photographs of the institute, student work, official software screenshots, or
+engineering-certified diagrams, and are restricted to course cards and syllabus headers.
