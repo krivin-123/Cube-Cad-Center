@@ -31,11 +31,19 @@ let CloudFirestore = null;
 try {
     firebaseAdminApp = require('firebase-admin/app');
     firebaseAdminFirestore = require('firebase-admin/firestore');
+} catch (e) {
+    console.warn('firebase-admin core/firestore package not loaded; operating in REST mode:', e.message);
+}
+try {
     firebaseAdminAuth = require('firebase-admin/auth');
+} catch (e) {
+    console.warn('firebase-admin/auth package not loaded; ID token verification will use REST lookup:', e.message);
+}
+try {
     ExternalAccountClient = require('google-auth-library').ExternalAccountClient;
     CloudFirestore = require('@google-cloud/firestore').Firestore;
 } catch (e) {
-    console.warn('firebase-admin package not loaded; operating in REST mode:', e.message);
+    console.warn('Cloud Firestore WIF dependencies not loaded:', e.message);
 }
 
 const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || 'cube-cad-center';
@@ -215,70 +223,78 @@ class FirestoreService {
         );
 
         // 2. Initialize Firebase Admin SDK / Firestore with Service Account, Emulator, or Keyless Vercel OIDC WIF
-        if (firebaseAdminApp && firebaseAdminFirestore && firebaseAdminAuth) {
-            try {
+        try {
+            if (useEmulator && firebaseAdminApp && firebaseAdminFirestore) {
                 const existingApps = firebaseAdminApp.getApps();
-                if (useEmulator) {
-                    this.adminApp = existingApps.length > 0
-                        ? firebaseAdminApp.getApp()
-                        : firebaseAdminApp.initializeApp({ projectId: this.projectId });
-                    this.adminDb = firebaseAdminFirestore.getFirestore(this.adminApp);
-                    this.adminAuth = process.env.FIREBASE_AUTH_EMULATOR_HOST ? firebaseAdminAuth.getAuth(this.adminApp) : null;
-                    this.isEmulator = true;
-                    console.log('Firebase Admin SDK initialized against Firestore Emulator:', process.env.FIRESTORE_EMULATOR_HOST);
-                } else if (this.serviceAccount || process.env.GOOGLE_APPLICATION_CREDENTIALS) {
-                    const credential = this.serviceAccount
-                        ? firebaseAdminApp.cert(this.serviceAccount)
-                        : firebaseAdminApp.applicationDefault();
-                    this.adminApp = existingApps.length > 0
-                        ? firebaseAdminApp.getApp()
-                        : firebaseAdminApp.initializeApp({ credential, projectId: this.projectId });
-                    this.adminDb = firebaseAdminFirestore.getFirestore(this.adminApp);
-                    this.adminAuth = firebaseAdminAuth.getAuth(this.adminApp);
-                    console.log('Firebase Admin SDK initialized successfully for Firestore.');
-                } else if (canUseWif) {
-                    const wifClient = ExternalAccountClient.fromJSON({
-                        type: 'external_account',
-                        audience: `//iam.googleapis.com/${wifProvider}`,
-                        subject_token_type: 'urn:ietf:params:oauth:token-type:jwt',
-                        token_url: 'https://sts.googleapis.com/v1/token',
-                        service_account_impersonation_url: `https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/${encodeURIComponent(wifServiceAccount)}:generateAccessToken`,
-                        subject_token_supplier: {
-                            getSubjectToken: async () => {
-                                const tok = this.oidcTokenStorage.getStore() || process.env.VERCEL_OIDC_TOKEN;
-                                if (!tok) {
-                                    throw new Error('Missing Vercel OIDC token for Workload Identity Federation');
-                                }
-                                return tok;
+                this.adminApp = existingApps.length > 0
+                    ? firebaseAdminApp.getApp()
+                    : firebaseAdminApp.initializeApp({ projectId: this.projectId });
+                this.adminDb = firebaseAdminFirestore.getFirestore(this.adminApp);
+                this.adminAuth = (firebaseAdminAuth && process.env.FIREBASE_AUTH_EMULATOR_HOST)
+                    ? firebaseAdminAuth.getAuth(this.adminApp)
+                    : null;
+                this.isEmulator = true;
+                console.log('Firebase Admin SDK initialized against Firestore Emulator:', process.env.FIRESTORE_EMULATOR_HOST);
+            } else if ((this.serviceAccount || process.env.GOOGLE_APPLICATION_CREDENTIALS) && firebaseAdminApp && firebaseAdminFirestore) {
+                const existingApps = firebaseAdminApp.getApps();
+                const credential = this.serviceAccount
+                    ? firebaseAdminApp.cert(this.serviceAccount)
+                    : firebaseAdminApp.applicationDefault();
+                this.adminApp = existingApps.length > 0
+                    ? firebaseAdminApp.getApp()
+                    : firebaseAdminApp.initializeApp({ credential, projectId: this.projectId });
+                this.adminDb = firebaseAdminFirestore.getFirestore(this.adminApp);
+                this.adminAuth = firebaseAdminAuth ? firebaseAdminAuth.getAuth(this.adminApp) : null;
+                console.log('Firebase Admin SDK initialized successfully for Firestore.');
+            } else if (canUseWif) {
+                const wifClient = ExternalAccountClient.fromJSON({
+                    type: 'external_account',
+                    audience: `//iam.googleapis.com/${wifProvider}`,
+                    subject_token_type: 'urn:ietf:params:oauth:token-type:jwt',
+                    token_url: 'https://sts.googleapis.com/v1/token',
+                    service_account_impersonation_url: `https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/${encodeURIComponent(wifServiceAccount)}:generateAccessToken`,
+                    subject_token_supplier: {
+                        getSubjectToken: async () => {
+                            const tok = this.oidcTokenStorage.getStore() || process.env.VERCEL_OIDC_TOKEN;
+                            if (!tok) {
+                                throw new Error('Missing Vercel OIDC token for Workload Identity Federation');
                             }
+                            return tok;
                         }
-                    });
-                    wifClient.scopes = [
-                        'https://www.googleapis.com/auth/datastore',
-                        'https://www.googleapis.com/auth/cloud-platform'
-                    ];
-                    this.wifClient = wifClient;
-                    this.adminDb = new CloudFirestore({
-                        projectId: this.projectId,
-                        authClient: wifClient,
-                        preferRest: Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME)
-                    });
-                    const wifCred = {
-                        getAccessToken: async () => {
-                            const tokRes = await wifClient.getAccessToken();
-                            return { access_token: tokRes.token, expires_in: 3000 };
-                        }
-                    };
-                    this.adminApp = existingApps.length > 0
-                        ? firebaseAdminApp.getApp()
-                        : firebaseAdminApp.initializeApp({ credential: wifCred, projectId: this.projectId });
-                    this.adminAuth = firebaseAdminAuth.getAuth(this.adminApp);
-                    this.isWif = true;
-                    console.log('Cloud Firestore initialized via keyless Vercel OIDC Workload Identity Federation.');
+                    }
+                });
+                wifClient.scopes = [
+                    'https://www.googleapis.com/auth/datastore',
+                    'https://www.googleapis.com/auth/cloud-platform'
+                ];
+                this.wifClient = wifClient;
+                this.adminDb = new CloudFirestore({
+                    projectId: this.projectId,
+                    authClient: wifClient,
+                    preferRest: Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME)
+                });
+                if (firebaseAdminApp && firebaseAdminAuth) {
+                    try {
+                        const existingApps = firebaseAdminApp.getApps();
+                        const wifCred = {
+                            getAccessToken: async () => {
+                                const tokRes = await wifClient.getAccessToken();
+                                return { access_token: tokRes.token, expires_in: 3000 };
+                            }
+                        };
+                        this.adminApp = existingApps.length > 0
+                            ? firebaseAdminApp.getApp()
+                            : firebaseAdminApp.initializeApp({ credential: wifCred, projectId: this.projectId });
+                        this.adminAuth = firebaseAdminAuth.getAuth(this.adminApp);
+                    } catch (authErr) {
+                        console.warn('Optional Firebase Admin Auth WIF setup skipped:', authErr.message);
+                    }
                 }
-            } catch (adminErr) {
-                console.warn('Firebase Admin SDK initialization notice:', adminErr.message);
+                this.isWif = true;
+                console.log('Cloud Firestore initialized via keyless Vercel OIDC Workload Identity Federation.');
             }
+        } catch (adminErr) {
+            console.warn('Firebase Admin SDK initialization notice:', adminErr.message);
         }
     }
 
