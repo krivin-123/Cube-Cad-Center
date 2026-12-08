@@ -3705,7 +3705,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-analytics-compat.js"></script>
     <script src="firebase-service.js"></script>
     <!-- SheetJS Excel Library for Excel (.xlsx, .xls) and CSV parsing & export -->
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="/assets/vendor/xlsx-0.20.3.full.min.js" integrity="sha512-AXreDm/maQt99+BKeuV5VUY8x0xBAZPX6OYenHRlRwG/C35PKcZ7GQXITTR8Zf3cLHeTfwVDLEMBBPf7laKtAA==" crossorigin="anonymous"></script>
 
     <script>
         const API_URL = '/api';
@@ -5910,17 +5910,8 @@
                     body: JSON.stringify(payload)
                 });
                 const data = await res.json();
-                if (data.success) {
+                if (res.ok && data.success) {
                     success = true;
-                    // Also mirror into Firebase if connected
-                    if (window.FirebaseDB && window.FirebaseDB.isReady && data.appointment) {
-                        try {
-                            await window.FirebaseDB.addBooking({
-                                ...data.appointment,
-                                source: 'Admin Scheduled'
-                            });
-                        } catch(e) {}
-                    }
                 } else {
                     showToast(data.error || 'Failed to schedule appointment', 'error');
                 }
@@ -8011,8 +8002,8 @@
             if (certSheetJsPromise) return certSheetJsPromise;
             certSheetJsPromise = new Promise((resolve, reject) => {
                 const script = document.createElement('script');
-                script.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
-                script.integrity = 'sha512-r22gChDnGvBylk90+2e/ycr3RVrDi8DIOkIGNhJlKfuyQM4tIRAI062MaV8sfjQKYVGjOBaZBOA87z+IhZE9DA==';
+                script.src = '/assets/vendor/xlsx-0.20.3.full.min.js';
+                script.integrity = 'sha512-AXreDm/maQt99+BKeuV5VUY8x0xBAZPX6OYenHRlRwG/C35PKcZ7GQXITTR8Zf3cLHeTfwVDLEMBBPf7laKtAA==';
                 script.crossOrigin = 'anonymous';
                 script.onload = () => {
                     if (window.XLSX) resolve(window.XLSX);

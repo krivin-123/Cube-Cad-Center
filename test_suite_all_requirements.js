@@ -137,11 +137,43 @@ async function run() {
         const testSlot = '02:00 PM';
         console.log(`Using valid test booking date (Mon-Sat): ${testDate}, slot: ${testSlot}`);
 
-        // --- TEST 1: Booking Happy Path With and Without Email ---
-        console.log('\n--- TEST 1: Booking Happy Path (With & Without Email) ---');
+        // --- TEST 0: Mandatory Authentication Enforcement on Booking Endpoints ---
+        // Note: Guest booking was retired per mandatory account login requirement;
+        // booking routes must reject unauthenticated callers before touching slots.
+        console.log('\n--- TEST 0: Mandatory Authentication Enforcement ---');
+        const unauthBook = await httpRequest({ path: '/api/appointments', method: 'POST' }, {
+            name: 'Unauthenticated Guest',
+            phone: '9825123400',
+            program: 'AutoCAD',
+            branch: 'Satellite Branch',
+            date: testDate,
+            timeSlot: testSlot,
+            consent: true
+        });
+        assert(unauthBook.status === 401 && unauthBook.body.requireAuth === true, 'Unauthenticated POST /api/appointments rejected with HTTP 401 (requireAuth)');
+
+        const signupStudent = async (idx) => {
+            const email = `suite_student_${idx}_${Date.now()}@example.com`;
+            const res = await httpRequest({ path: '/api/auth/signup', method: 'POST' }, {
+                name: `Suite Student ${idx}`,
+                email,
+                password: `SuitePass!${idx}23`,
+                phone: `982510000${idx}`
+            });
+            assert(res.status === 200 && res.body.token, `Authenticated test student ${idx} created for booking tests`);
+            return { token: res.body.token, email, headers: { 'Authorization': `Bearer ${res.body.token}` } };
+        };
+
+        const stu1 = await signupStudent(1);
+        const stu2 = await signupStudent(2);
+        const stu3 = await signupStudent(3);
+        const stu4 = await signupStudent(4);
+
+        // --- TEST 1: Authenticated Booking Happy Path With and Without Contact Email ---
+        console.log('\n--- TEST 1: Booking Happy Path (With & Without Contact Email) ---');
         
         // 1a. With Email
-        const resWithEmail = await httpRequest({ path: '/api/appointments', method: 'POST' }, {
+        const resWithEmail = await httpRequest({ path: '/api/appointments', method: 'POST', headers: stu1.headers }, {
             name: 'Kavita Patel',
             email: 'kavita.patel@example.com',
             phone: '9825123456',
@@ -155,8 +187,8 @@ async function run() {
         assert(resWithEmail.body.appointment && /^CCC-\d{8}-[A-Z0-9]{4}$/.test(resWithEmail.body.appointment.bookingRef), 'Server-generated ID matches CCC-YYYYMMDD-XXXX format: ' + resWithEmail.body.appointment?.bookingRef);
         assert(resWithEmail.body.appointment.status === 'Pending', 'Initial booking status is Pending approval');
 
-        // 1b. Without Email (Guest Booking)
-        const resNoEmail = await httpRequest({ path: '/api/appointments', method: 'POST' }, {
+        // 1b. Without Contact Email (Authenticated User, Blank Form Email)
+        const resNoEmail = await httpRequest({ path: '/api/appointments', method: 'POST', headers: stu2.headers }, {
             name: 'Aakash Shah',
             phone: '9909123456',
             program: 'Revit Architecture',
@@ -165,14 +197,14 @@ async function run() {
             timeSlot: testSlot,
             consent: true
         });
-        assert(resNoEmail.status === 200 && resNoEmail.body.success, 'Booking without email succeeds with HTTP 200');
-        assert(resNoEmail.body.appointment.email === '', 'Empty email handled cleanly');
-        assert(/^CCC-\d{8}-[A-Z0-9]{4}$/.test(resNoEmail.body.appointment.bookingRef), 'Unique appointment ID generated for guest: ' + resNoEmail.body.appointment?.bookingRef);
+        assert(resNoEmail.status === 200 && resNoEmail.body.success, 'Authenticated booking without form email succeeds with HTTP 200');
+        assert(typeof resNoEmail.body.appointment.email === 'string', 'Account email handled cleanly: ' + resNoEmail.body.appointment.email);
+        assert(/^CCC-\d{8}-[A-Z0-9]{4}$/.test(resNoEmail.body.appointment.bookingRef), 'Unique appointment ID generated: ' + resNoEmail.body.appointment?.bookingRef);
 
         // --- TEST 2: Two Simultaneous Bookings for Last Seat ---
         console.log('\n--- TEST 2: Two Simultaneous Bookings for the Last Seat (Slot Concurrency Mutex) ---');
         // Currently 2 seats are booked for testDate & testSlot. Max capacity is 3. Only 1 seat left!
-        const requestA = httpRequest({ path: '/api/appointments', method: 'POST' }, {
+        const requestA = httpRequest({ path: '/api/appointments', method: 'POST', headers: stu3.headers }, {
             name: 'Concurrent Candidate Alpha',
             phone: '9898000001',
             program: 'AutoCAD',
@@ -182,7 +214,7 @@ async function run() {
             consent: true
         });
 
-        const requestB = httpRequest({ path: '/api/appointments', method: 'POST' }, {
+        const requestB = httpRequest({ path: '/api/appointments', method: 'POST', headers: stu4.headers }, {
             name: 'Concurrent Candidate Beta',
             phone: '9898000002',
             program: 'AutoCAD',
@@ -204,7 +236,7 @@ async function run() {
         console.log('\n--- TEST 3: Server-side Security & Constraint Rejection ---');
         
         // 3a. Invalid Phone (does not match /^[6-9]\d{9}$/)
-        const invalidPhone = await httpRequest({ path: '/api/appointments', method: 'POST' }, {
+        const invalidPhone = await httpRequest({ path: '/api/appointments', method: 'POST', headers: stu1.headers }, {
             name: 'Test Invalid Phone',
             phone: '1234567890', // starts with 1, invalid in India
             program: 'AutoCAD',
@@ -217,7 +249,7 @@ async function run() {
 
         // 3b. Sunday Booking Rejection
         const sundayDate = getUpcomingSunday();
-        const sundayReq = await httpRequest({ path: '/api/appointments', method: 'POST' }, {
+        const sundayReq = await httpRequest({ path: '/api/appointments', method: 'POST', headers: stu1.headers }, {
             name: 'Test Sunday',
             phone: '9876543211',
             program: 'AutoCAD',
@@ -229,7 +261,7 @@ async function run() {
         assert(sundayReq.status === 400 && sundayReq.body.error.includes('Sundays'), 'Sunday booking rejected with holiday notice: ' + sundayReq.body.error);
 
         // 3c. Past Date Rejection
-        const pastReq = await httpRequest({ path: '/api/appointments', method: 'POST' }, {
+        const pastReq = await httpRequest({ path: '/api/appointments', method: 'POST', headers: stu1.headers }, {
             name: 'Test Past',
             phone: '9876543212',
             program: 'AutoCAD',
@@ -241,7 +273,7 @@ async function run() {
         assert(pastReq.status === 400 && pastReq.body.error.includes('past dates'), 'Past date booking rejected with HTTP 400');
 
         // 3d. Beyond 7 Days Rejection
-        const beyondReq = await httpRequest({ path: '/api/appointments', method: 'POST' }, {
+        const beyondReq = await httpRequest({ path: '/api/appointments', method: 'POST', headers: stu1.headers }, {
             name: 'Test Beyond',
             phone: '9876543213',
             program: 'AutoCAD',
@@ -253,7 +285,7 @@ async function run() {
         assert(beyondReq.status === 400 && beyondReq.body.error.includes('7 days'), 'Date beyond 7 days rejected with HTTP 400');
 
         // 3e. Tampered Branch Rejection
-        const tamperedBranch = await httpRequest({ path: '/api/appointments', method: 'POST' }, {
+        const tamperedBranch = await httpRequest({ path: '/api/appointments', method: 'POST', headers: stu1.headers }, {
             name: 'Test Branch Tamper',
             phone: '9876543214',
             program: 'AutoCAD',
@@ -265,7 +297,7 @@ async function run() {
         assert(tamperedBranch.status === 400 && tamperedBranch.body.error.includes('branch'), 'Tampered branch name rejected with HTTP 400');
 
         // 3f. Tampered Service Rejection
-        const tamperedService = await httpRequest({ path: '/api/appointments', method: 'POST' }, {
+        const tamperedService = await httpRequest({ path: '/api/appointments', method: 'POST', headers: stu1.headers }, {
             name: 'Test Service Tamper',
             phone: '9876543215',
             program: 'Unapproved Fake Hacking Course',
@@ -277,7 +309,7 @@ async function run() {
         assert(tamperedService.status === 400 && tamperedService.body.error.includes('service'), 'Tampered program/service rejected with HTTP 400');
 
         // 3g. Missing Mandatory Consent Checkbox
-        const missingConsent = await httpRequest({ path: '/api/appointments', method: 'POST' }, {
+        const missingConsent = await httpRequest({ path: '/api/appointments', method: 'POST', headers: stu1.headers }, {
             name: 'Test Missing Consent',
             phone: '9876543216',
             program: 'AutoCAD',
@@ -290,7 +322,7 @@ async function run() {
 
         // --- TEST 4: EMAIL_ENABLED=false & SMS_ENABLED=false ---
         console.log('\n--- TEST 4: Disabled Notification Flags (Silent Skip) ---');
-        const flagTestReq = await httpRequest({ path: '/api/appointments', method: 'POST' }, {
+        const flagTestReq = await httpRequest({ path: '/api/appointments', method: 'POST', headers: stu1.headers }, {
             name: 'Silent Notification Student',
             email: 'silent@example.com',
             phone: '9876543299',
@@ -385,15 +417,16 @@ async function run() {
         // --- TEST 7: Rate Limiting ---
         console.log('\n--- TEST 7: Rate Limiting Enforcement ---');
         const spamPhone = '9876543200';
+        const spamSlots = ['10:00 AM', '11:00 AM', '12:00 PM', '05:00 PM', '07:00 PM'];
         let rateLimited = false;
-        for (let i = 0; i < 5; i++) {
-            const spamRes = await httpRequest({ path: '/api/appointments', method: 'POST' }, {
+        for (let i = 0; i < spamSlots.length; i++) {
+            const spamRes = await httpRequest({ path: '/api/appointments', method: 'POST', headers: stu1.headers }, {
                 name: `Spam Tester ${i}`,
                 phone: spamPhone,
                 program: 'AutoCAD',
                 branch: 'Satellite Branch',
                 date: testDate,
-                timeSlot: '05:00 PM',
+                timeSlot: spamSlots[i],
                 consent: true
             });
             if (spamRes.status === 429) {

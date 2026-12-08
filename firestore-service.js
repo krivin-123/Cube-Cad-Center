@@ -22,11 +22,15 @@ const https = require('https');
 const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 
-let admin = null;
+let firebaseAdminApp = null;
+let firebaseAdminFirestore = null;
+let firebaseAdminAuth = null;
 try {
-    admin = require('firebase-admin');
+    firebaseAdminApp = require('firebase-admin/app');
+    firebaseAdminFirestore = require('firebase-admin/firestore');
+    firebaseAdminAuth = require('firebase-admin/auth');
 } catch (e) {
-    console.warn('firebase-admin package not loaded; operating in REST mode.');
+    console.warn('firebase-admin package not loaded; operating in REST mode:', e.message);
 }
 
 const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || 'cube-cad-center';
@@ -142,11 +146,18 @@ class FirestoreService {
         this.adminApp = null;
         this.adminDb = null;
         this.adminAuth = null;
+        this.isEmulator = false;
 
         this.initCredentials();
     }
 
     initCredentials() {
+        const isProductionRuntime = Boolean(
+            process.env.VERCEL ||
+            process.env.AWS_LAMBDA_FUNCTION_NAME ||
+            process.env.NODE_ENV === 'production'
+        );
+
         // 1. Check for Service Account JSON in environment
         const saEnv = process.env.FIREBASE_SERVICE_ACCOUNT || process.env.GOOGLE_APPLICATION_CREDENTIALS_JSON;
         if (saEnv) {
@@ -178,29 +189,40 @@ class FirestoreService {
             };
         }
 
-        // 2. Initialize Firebase Admin SDK if service account or ADC is available
-        if (admin) {
+        // 2. Initialize Firebase Admin SDK if service account, ADC, or local emulator is available
+        if (firebaseAdminApp && firebaseAdminFirestore && firebaseAdminAuth) {
             try {
-                if (admin.apps && admin.apps.length > 0) {
-                    this.adminApp = admin.app();
-                    this.adminDb = admin.firestore();
-                    this.adminAuth = admin.auth();
+                const useEmulator = !isProductionRuntime && Boolean(process.env.FIRESTORE_EMULATOR_HOST);
+                const existingApps = firebaseAdminApp.getApps();
+                if (existingApps && existingApps.length > 0) {
+                    this.adminApp = firebaseAdminApp.getApp();
+                    this.adminDb = firebaseAdminFirestore.getFirestore(this.adminApp);
+                    this.adminAuth = this.serviceAccount ? firebaseAdminAuth.getAuth(this.adminApp) : null;
+                    this.isEmulator = useEmulator && !this.serviceAccount;
                 } else {
                     let credential = null;
                     if (this.serviceAccount) {
-                        credential = admin.credential.cert(this.serviceAccount);
+                        credential = firebaseAdminApp.cert(this.serviceAccount);
                     } else if (process.env.GOOGLE_APPLICATION_CREDENTIALS) {
-                        credential = admin.credential.applicationDefault();
+                        credential = firebaseAdminApp.applicationDefault();
                     }
 
                     if (credential) {
-                        this.adminApp = admin.initializeApp({
+                        this.adminApp = firebaseAdminApp.initializeApp({
                             credential,
                             projectId: this.projectId
                         });
-                        this.adminDb = admin.firestore();
-                        this.adminAuth = admin.auth();
+                        this.adminDb = firebaseAdminFirestore.getFirestore(this.adminApp);
+                        this.adminAuth = firebaseAdminAuth.getAuth(this.adminApp);
                         console.log('Firebase Admin SDK initialized successfully for Firestore.');
+                    } else if (useEmulator) {
+                        this.adminApp = firebaseAdminApp.initializeApp({
+                            projectId: this.projectId
+                        });
+                        this.adminDb = firebaseAdminFirestore.getFirestore(this.adminApp);
+                        this.adminAuth = process.env.FIREBASE_AUTH_EMULATOR_HOST ? firebaseAdminAuth.getAuth(this.adminApp) : null;
+                        this.isEmulator = true;
+                        console.log('Firebase Admin SDK initialized against Firestore Emulator:', process.env.FIRESTORE_EMULATOR_HOST);
                     }
                 }
             } catch (adminErr) {
@@ -209,11 +231,20 @@ class FirestoreService {
         }
     }
 
+    get hasTrustedAuth() {
+        return !!(this.serviceAccount || (this.adminDb && !this.isEmulator) || !!process.env.GOOGLE_APPLICATION_CREDENTIALS);
+    }
+
+    get isDurable() {
+        return !!this.adminDb;
+    }
+
     get isConfigured() {
         return !!(this.adminDb || (this.projectId && (this.serviceAccount || this.apiKey)));
     }
 
     get mode() {
+        if (this.adminDb && this.isEmulator) return 'firestore-emulator';
         if (this.adminDb) return 'firebase-admin';
         if (this.serviceAccount) return 'service-account-rest';
         if (this.apiKey) return 'api-key-rest';
@@ -273,15 +304,11 @@ class FirestoreService {
 
     async getDocument(collection, docId) {
         if (this.adminDb) {
-            try {
-                const snap = await this.adminDb.collection(collection).doc(String(docId)).get();
-                if (snap.exists) {
-                    return { id: snap.id, ...snap.data() };
-                }
-                return null;
-            } catch (e) {
-                console.warn(`Admin SDK getDocument error (${collection}/${docId}):`, e.message);
+            const snap = await this.adminDb.collection(collection).doc(String(docId)).get();
+            if (snap.exists) {
+                return { id: snap.id, ...snap.data() };
             }
+            return null;
         }
 
         const headers = await this.getAuthHeader();
@@ -295,12 +322,8 @@ class FirestoreService {
 
     async listDocuments(collection) {
         if (this.adminDb) {
-            try {
-                const snap = await this.adminDb.collection(collection).get();
-                return snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-            } catch (e) {
-                console.warn(`Admin SDK listDocuments error (${collection}):`, e.message);
-            }
+            const snap = await this.adminDb.collection(collection).get();
+            return snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
         }
 
         const headers = await this.getAuthHeader();
@@ -314,12 +337,8 @@ class FirestoreService {
 
     async setDocument(collection, docId, data) {
         if (this.adminDb) {
-            try {
-                await this.adminDb.collection(collection).doc(String(docId)).set(data, { merge: true });
-                return { id: String(docId), ...data };
-            } catch (e) {
-                console.warn(`Admin SDK setDocument error (${collection}/${docId}):`, e.message);
-            }
+            await this.adminDb.collection(collection).doc(String(docId)).set(data, { merge: true });
+            return { id: String(docId), ...data };
         }
 
         const headers = await this.getAuthHeader();
@@ -337,12 +356,8 @@ class FirestoreService {
 
     async addDocument(collection, data) {
         if (this.adminDb) {
-            try {
-                const ref = await this.adminDb.collection(collection).add(data);
-                return { id: ref.id, ...data };
-            } catch (e) {
-                console.warn(`Admin SDK addDocument error (${collection}):`, e.message);
-            }
+            const ref = await this.adminDb.collection(collection).add(data);
+            return { id: ref.id, ...data };
         }
 
         const headers = await this.getAuthHeader();
@@ -360,12 +375,8 @@ class FirestoreService {
 
     async updateDocument(collection, docId, data) {
         if (this.adminDb) {
-            try {
-                await this.adminDb.collection(collection).doc(String(docId)).update(data);
-                return { id: String(docId), ...data };
-            } catch (e) {
-                console.warn(`Admin SDK updateDocument error (${collection}/${docId}):`, e.message);
-            }
+            await this.adminDb.collection(collection).doc(String(docId)).update(data);
+            return { id: String(docId), ...data };
         }
 
         const headers = await this.getAuthHeader();
@@ -384,18 +395,304 @@ class FirestoreService {
 
     async deleteDocument(collection, docId) {
         if (this.adminDb) {
-            try {
-                await this.adminDb.collection(collection).doc(String(docId)).delete();
-                return true;
-            } catch (e) {
-                console.warn(`Admin SDK deleteDocument error (${collection}/${docId}):`, e.message);
-            }
+            await this.adminDb.collection(collection).doc(String(docId)).delete();
+            return true;
         }
 
         const headers = await this.getAuthHeader();
         const url = `${this.getBasePath(collection)}/${encodeURIComponent(String(docId))}`;
         const res = await httpsRequest(url, { method: 'DELETE', headers });
         return res.status === 200 || res.status === 204;
+    }
+
+    // ─── TRANSACTIONAL BOOKINGS & OWNERSHIP QUERIES (Admin SDK) ───
+
+    normalizePhoneDigits(rawPhone) {
+        const digits = String(rawPhone || '').replace(/\D/g, '');
+        return digits.length >= 10 ? digits.slice(-10) : digits;
+    }
+
+    makeSlotKey(dateStr, slotStr) {
+        const slug = String(slotStr || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        return `${String(dateStr || '').trim()}__${slug}`;
+    }
+
+    async getBookingsByDate(dateStr) {
+        if (!this.adminDb) throw new Error('Durable Firestore Admin SDK not initialized');
+        const snap = await this.adminDb.collection('bookings').where('date', '==', String(dateStr)).get();
+        return snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    }
+
+    async getSlotAvailabilityCounts(dateStr, allowedSlots) {
+        const docs = await this.getBookingsByDate(dateStr);
+        const canonicalMap = new Map();
+        (allowedSlots || []).forEach(slot => {
+            canonicalMap.set(String(slot).trim().toLowerCase(), slot);
+        });
+        const counts = {};
+        docs.forEach(doc => {
+            if (String(doc.status || '').trim().toLowerCase() === 'cancelled') return;
+            const rawSlot = String(doc.time_slot || doc.timeSlot || '').trim();
+            const canonicalSlot = canonicalMap.get(rawSlot.toLowerCase()) || rawSlot;
+            counts[canonicalSlot] = (counts[canonicalSlot] || 0) + 1;
+        });
+        return counts;
+    }
+
+    async createBookingTransactional(input) {
+        if (!this.adminDb) throw new Error('Durable Firestore Admin SDK not initialized');
+        const db = this.adminDb;
+        const cleanDate = String(input.date || '').trim();
+        const cleanSlot = String(input.time_slot || '').trim();
+        const slotLower = cleanSlot.toLowerCase();
+        const slotDocId = this.makeSlotKey(cleanDate, cleanSlot);
+        const userIdStr = String(input.user_id || '').trim();
+        const phoneDigits = this.normalizePhoneDigits(input.phoneDigits || input.phone);
+        const idemKeyRaw = String(input.idempotencyKey || '').trim();
+        const idemDocId = idemKeyRaw
+            ? crypto.createHash('sha256').update(`${userIdStr}:${idemKeyRaw}`).digest('hex').slice(0, 48)
+            : '';
+
+        return db.runTransaction(async (tx) => {
+            const idemRef = idemDocId ? db.collection('booking_idempotency').doc(idemDocId) : null;
+            let idemSnap = null;
+            if (idemRef) {
+                idemSnap = await tx.get(idemRef);
+            }
+
+            const lockRef = db.collection('slot_locks').doc(slotDocId);
+            const lockSnap = await tx.get(lockRef);
+            const dayQuery = db.collection('bookings').where('date', '==', cleanDate);
+            const daySnap = await tx.get(dayQuery);
+            const dayDocs = daySnap.docs.map(d => ({ id: d.id, ...d.data() }));
+            const activeInSlot = dayDocs.filter(b =>
+                String(b.status || '').trim().toLowerCase() !== 'cancelled' &&
+                String(b.time_slot || b.timeSlot || '').trim().toLowerCase() === slotLower
+            );
+
+            if (idemSnap && idemSnap.exists) {
+                const meta = idemSnap.data() || {};
+                if (
+                    String(meta.user_id || '') !== userIdStr ||
+                    String(meta.date || '') !== cleanDate ||
+                    String(meta.time_slot || '').trim().toLowerCase() !== slotLower
+                ) {
+                    const conflictErr = new Error('Idempotency-Key cannot be reused for a different user or time slot.');
+                    conflictErr.code = 'IDEMPOTENCY_CONFLICT';
+                    throw conflictErr;
+                }
+                const existingRef = String(meta.booking_ref || '');
+                const existingDoc = dayDocs.find(d => d.id === existingRef || d.booking_ref === existingRef) ||
+                    (await tx.get(db.collection('bookings').doc(existingRef))).data();
+                if (existingDoc) {
+                    const remainingSlots = Math.max(0, 3 - activeInSlot.length);
+                    return {
+                        idempotentReplay: true,
+                        appointment: {
+                            ...existingDoc,
+                            id: existingRef,
+                            bookingRef: existingDoc.booking_ref || existingRef,
+                            phone: input.phoneFormatted || existingDoc.phone,
+                            timeSlot: existingDoc.time_slot || cleanSlot,
+                            consentTimestamp: existingDoc.consent_timestamp || input.consentTimestamp
+                        },
+                        remainingSlots
+                    };
+                }
+            }
+
+            // Duplicate check: same phone OR same authenticated user on non-cancelled booking in same slot
+            const duplicate = activeInSlot.find(b => {
+                const bPhone = this.normalizePhoneDigits(b.phone);
+                const samePhone = Boolean(phoneDigits && bPhone && bPhone === phoneDigits);
+                const bUser = String(b.user_id || '').trim();
+                const sameUser = Boolean(userIdStr && bUser && bUser !== '0' && bUser === userIdStr);
+                return samePhone || sameUser;
+            });
+            if (duplicate) {
+                const dupErr = new Error(`You already have an appointment booked for ${cleanDate} at ${cleanSlot}.`);
+                dupErr.code = 'DUPLICATE_BOOKING';
+                throw dupErr;
+            }
+
+            if (activeInSlot.length >= 3) {
+                const fullErr = new Error(`The ${cleanSlot} time slot on ${cleanDate} is Fully Booked (maximum 3 appointments reached). Please choose another time slot.`);
+                fullErr.code = 'SLOT_FULL';
+                throw fullErr;
+            }
+
+            const bookingRef = input.bookingRefGenerator(cleanDate);
+            const nowIso = new Date().toISOString();
+            const bookingDoc = {
+                id: bookingRef,
+                booking_ref: bookingRef,
+                user_id: userIdStr,
+                account_email: String(input.account_email || '').toLowerCase().trim(),
+                name: input.name,
+                email: input.email || '',
+                phone: phoneDigits,
+                program: input.program,
+                branch: input.branch,
+                date: cleanDate,
+                time_slot: cleanSlot,
+                mode: input.mode || 'In-Person',
+                notes: input.notes || '',
+                status: 'Pending',
+                assigned_caller_id: 0,
+                assigned_caller_name: 'Unassigned',
+                call_status: 'Not Called',
+                consent_timestamp: input.consentTimestamp,
+                idempotency_key: idemKeyRaw,
+                created_at: nowIso,
+                updated_at: nowIso
+            };
+
+            const bookingDocRef = db.collection('bookings').doc(bookingRef);
+            tx.set(bookingDocRef, bookingDoc);
+
+            const nextCount = activeInSlot.length + 1;
+            tx.set(lockRef, {
+                date: cleanDate,
+                time_slot: cleanSlot,
+                active_count: nextCount,
+                updated_at: nowIso
+            }, { merge: true });
+
+            if (idemRef) {
+                tx.set(idemRef, {
+                    booking_ref: bookingRef,
+                    user_id: userIdStr,
+                    date: cleanDate,
+                    time_slot: cleanSlot,
+                    created_at: nowIso
+                });
+            }
+
+            return {
+                idempotentReplay: false,
+                appointment: {
+                    id: bookingRef,
+                    bookingRef,
+                    name: input.name,
+                    email: input.email || '',
+                    phone: input.phoneFormatted || phoneDigits,
+                    program: input.program,
+                    branch: input.branch,
+                    date: cleanDate,
+                    timeSlot: cleanSlot,
+                    mode: input.mode || 'In-Person',
+                    notes: input.notes || '',
+                    status: 'Pending',
+                    consentTimestamp: input.consentTimestamp
+                },
+                remainingSlots: Math.max(0, 3 - nextCount)
+            };
+        });
+    }
+
+    async findBookingRefAndData(idOrRef) {
+        if (!this.adminDb) throw new Error('Durable Firestore Admin SDK not initialized');
+        const key = String(idOrRef || '').trim();
+        if (!key) return null;
+
+        const directRef = this.adminDb.collection('bookings').doc(key);
+        const directSnap = await directRef.get();
+        if (directSnap.exists) {
+            return { ref: directRef, data: { id: directSnap.id, ...directSnap.data() } };
+        }
+
+        const byRefSnap = await this.adminDb.collection('bookings').where('booking_ref', '==', key).limit(1).get();
+        if (!byRefSnap.empty) {
+            const d = byRefSnap.docs[0];
+            return { ref: d.ref, data: { id: d.id, ...d.data() } };
+        }
+
+        if (/^\d+$/.test(key)) {
+            const byNumSnap = await this.adminDb.collection('bookings').where('id', '==', Number(key)).limit(1).get();
+            if (!byNumSnap.empty) {
+                const d = byNumSnap.docs[0];
+                return { ref: d.ref, data: { id: d.id, ...d.data() } };
+            }
+        }
+        return null;
+    }
+
+    async cancelBookingTransactional(idOrRef, authorizeFn) {
+        if (!this.adminDb) throw new Error('Durable Firestore Admin SDK not initialized');
+        const found = await this.findBookingRefAndData(idOrRef);
+        if (!found) return { notFound: true };
+
+        return this.adminDb.runTransaction(async (tx) => {
+            const snap = await tx.get(found.ref);
+            if (!snap.exists) return { notFound: true };
+            const current = { id: snap.id, ...snap.data() };
+
+            if (typeof authorizeFn === 'function' && !authorizeFn(current)) {
+                return { forbidden: true };
+            }
+
+            const stLower = String(current.status || '').trim().toLowerCase();
+            if (stLower === 'cancelled') {
+                return { alreadyCancelled: true, appointment: current };
+            }
+            if (stLower === 'completed') {
+                return { invalidState: true, message: 'Completed appointments cannot be cancelled.' };
+            }
+
+            const cleanDate = String(current.date || '').trim();
+            const cleanSlot = String(current.time_slot || current.timeSlot || '').trim();
+            let lockSnap = null;
+            let lockRef = null;
+            if (cleanDate && cleanSlot) {
+                lockRef = this.adminDb.collection('slot_locks').doc(this.makeSlotKey(cleanDate, cleanSlot));
+                lockSnap = await tx.get(lockRef);
+            }
+
+            const nowIso = new Date().toISOString();
+            tx.update(found.ref, { status: 'Cancelled', updated_at: nowIso });
+            if (lockRef && lockSnap && lockSnap.exists) {
+                const curCount = Number(lockSnap.data()?.active_count || 0);
+                tx.set(lockRef, { active_count: Math.max(0, curCount - 1), updated_at: nowIso }, { merge: true });
+            }
+
+            return { cancelled: true, appointment: { ...current, status: 'Cancelled', updated_at: nowIso } };
+        });
+    }
+
+    async isIdempotencyReplay(userId, idempotencyKey) {
+        if (!this.adminDb || !idempotencyKey) return false;
+        const idemDocId = crypto.createHash('sha256').update(`${String(userId || '')}:${String(idempotencyKey)}`).digest('hex').slice(0, 48);
+        const snap = await this.adminDb.collection('booking_idempotency').doc(idemDocId).get();
+        return snap.exists;
+    }
+
+    async getBookingsForOwner(user, ownerMatchesFn) {
+        if (!this.adminDb) throw new Error('Durable Firestore Admin SDK not initialized');
+        const byDocId = new Map();
+        const uidCandidates = new Set();
+        if (user && user.uid) uidCandidates.add(String(user.uid));
+        if (user && user.id !== undefined && user.id !== null) uidCandidates.add(String(user.id));
+
+        for (const uid of uidCandidates) {
+            if (!uid || uid === '0') continue;
+            const snap = await this.adminDb.collection('bookings').where('user_id', '==', uid).get();
+            snap.docs.forEach(d => byDocId.set(d.id, { id: d.id, ...d.data() }));
+        }
+
+        const verifiedEmail = String((user && user.email) || '').toLowerCase().trim();
+        if (verifiedEmail && (user.emailVerified === true || !user.isFirebaseUser)) {
+            const snapEmail = await this.adminDb.collection('bookings').where('email', '==', verifiedEmail).get();
+            snapEmail.docs.forEach(d => byDocId.set(d.id, { id: d.id, ...d.data() }));
+        }
+
+        const results = [];
+        for (const doc of byDocId.values()) {
+            if (!ownerMatchesFn || ownerMatchesFn(user, doc)) {
+                results.push(doc);
+            }
+        }
+        results.sort((a, b) => String(b.created_at || b.date || '').localeCompare(String(a.created_at || a.date || '')));
+        return results;
     }
 
     // ─── HIGH-LEVEL ENTITY WORKFLOWS ───

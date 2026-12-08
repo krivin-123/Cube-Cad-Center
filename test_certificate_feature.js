@@ -311,8 +311,8 @@ async function run() {
 
         // --- CHECK 11: Script integrity & pinned version ---
         console.log('\n--- CHECK 11: SheetJS pinned version & CSP verification ---');
-        assert(adminHtml.includes('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'), 'SheetJS pinned to exact 0.18.5 version');
-        assert(adminHtml.includes('sha512-r22gChDnGvBylk90+2e/ycr3RVrDi8DIOkIGNhJlKfuyQM4tIRAI062MaV8sfjQKYVGjOBaZBOA87z+IhZE9DA=='), 'SheetJS script has correct SRI hash');
+        assert(adminHtml.includes('/assets/vendor/xlsx-0.20.3.full.min.js'), 'SheetJS pinned to exact 0.20.3 version');
+        assert(adminHtml.includes('sha512-' + require('crypto').createHash('sha512').update(fs.readFileSync(path.join(__dirname, 'public/assets/vendor/xlsx-0.20.3.full.min.js'))).digest('base64')), 'SheetJS script has correct SRI hash');
         const vercelJson = fs.readFileSync(path.join(__dirname, 'vercel.json'), 'utf8');
         assert(vercelJson.includes('https://cdnjs.cloudflare.com'), 'Vercel CSP includes https://cdnjs.cloudflare.com');
 

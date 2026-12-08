@@ -1943,26 +1943,21 @@
 
             let appointments = [];
             try {
-                const token = getAuthToken();
-                const emailParam = user ? `?email=${encodeURIComponent(user.email)}` : '';
-                const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
+                const token = await getFreshAuthToken();
+                if (!token) {
+                    renderAppointmentsList([]);
+                    return;
+                }
+                const headers = { 'Authorization': `Bearer ${token}` };
 
-                const res = await fetch(`${API_URL}/appointments/my${emailParam}`, { headers });
+                const res = await fetch(`${API_URL}/appointments/my`, { headers });
                 const data = await res.json();
-                if (data.success && data.appointments) {
+                if (res.ok && data.success && Array.isArray(data.appointments)) {
                     appointments = data.appointments;
                 }
             } catch (e) {
-                console.warn('Backend fetch failed, using local storage:', e);
+                console.warn('Backend appointments fetch error:', e);
             }
-
-            // Merge with local appointments if any
-            try {
-                const local = JSON.parse(localStorage.getItem('ccc_appointments') || '[]');
-                if (appointments.length === 0) {
-                    appointments = local;
-                }
-            } catch (e) {}
 
             renderAppointmentsList(appointments);
         }
@@ -1987,6 +1982,7 @@
 
             container.innerHTML = appointments.map(app => {
                 const ref = app.bookingRef || app.booking_ref || ('CCC-' + app.id);
+                const cancelKey = String(app.bookingRef || app.booking_ref || app.id || '').replace(/[^a-zA-Z0-9_-]/g, '');
                 const status = app.status || 'Pending';
                 const isPending = status.toLowerCase() === 'pending';
                 const isConfirmed = status.toLowerCase() === 'confirmed';
@@ -2005,30 +2001,30 @@
                     <div class="p-4 rounded-2xl bg-surface-variant/40 border border-outline/10 flex flex-col sm:flex-row justify-between sm:items-center gap-3 transition-all hover:bg-surface-variant/70">
                         <div>
                             <div class="flex items-center gap-2 mb-1">
-                                <span class="font-mono text-xs font-bold text-primary">${ref}</span>
+                                <span class="font-mono text-xs font-bold text-primary">${esc(ref)}</span>
                                 <span class="text-[10px] px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider inline-flex items-center gap-1 ${badgeClass}">
                                     <span class="material-symbols-outlined text-[12px]">${isPending ? 'schedule' : isConfirmed ? 'check_circle' : isCancelled ? 'cancel' : 'task_alt'}</span>
-                                    ${isPending ? 'Pending Approval' : status}
+                                    ${isPending ? 'Pending Approval' : esc(status)}
                                 </span>
                             </div>
-                            <h4 class="font-bold text-sm text-on-surface">${app.program}</h4>
+                            <h4 class="font-bold text-sm text-on-surface">${esc(app.program)}</h4>
                             <p class="text-xs text-on-surface-variant flex items-center gap-2 mt-0.5">
-                                <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">event</span> ${app.date}</span>
+                                <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">event</span> ${esc(app.date)}</span>
                                 <span>•</span>
-                                <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">schedule</span> ${app.timeSlot || app.time_slot}</span>
+                                <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">schedule</span> ${esc(app.timeSlot || app.time_slot)}</span>
                             </p>
                             <p class="text-xs text-on-surface-variant mt-0.5 font-medium">
-                                <span class="material-symbols-outlined text-[14px] align-text-bottom">location_on</span> ${app.branch} (${app.mode || 'In-Person'})
+                                <span class="material-symbols-outlined text-[14px] align-text-bottom">location_on</span> ${esc(app.branch)} (${esc(app.mode || 'In-Person')})
                             </p>
                         </div>
                         <div class="flex items-center gap-2 sm:self-center">
-                            ${!isCancelled ? `
-                                <button onclick="cancelAppointment(${app.id})" class="px-3 py-1.5 rounded-lg border border-error/30 text-error hover:bg-error/10 text-xs font-semibold transition-colors flex items-center gap-1">
+                            ${!isCancelled && !isCompleted ? `
+                                <button onclick="cancelAppointment('${cancelKey}')" class="px-3 py-1.5 rounded-lg border border-error/30 text-error hover:bg-error/10 text-xs font-semibold transition-colors flex items-center gap-1">
                                     <span class="material-symbols-outlined text-[14px]">cancel</span>
                                     Cancel
                                 </button>
                             ` : `
-                                <span class="text-xs text-on-surface-variant italic">Visit Cancelled</span>
+                                <span class="text-xs text-on-surface-variant italic">${isCompleted ? 'Completed' : 'Visit Cancelled'}</span>
                             `}
                         </div>
                     </div>
@@ -2037,30 +2033,40 @@
         }
 
         async function cancelAppointment(id) {
-            if (!confirm('Are you sure you want to cancel this appointment?')) return;
+            if (!id || !confirm('Are you sure you want to cancel this appointment?')) return;
             try {
-                const token = getAuthToken();
-                const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
-                await fetch(`${API_URL}/appointments/${id}`, { method: 'DELETE', headers });
-            } catch (e) {
-                console.warn('Backend cancel failed, updating locally');
-            }
-
-            if (window.FirebaseDB) {
-                try {
-                    await window.FirebaseDB.updateBookingStatus(id, 'Cancelled');
-                } catch (fbErr) {
-                    console.warn('Firebase cancel note:', fbErr);
+                const token = await getFreshAuthToken();
+                if (!token) {
+                    alert('Please sign in again to cancel this appointment.');
+                    return;
                 }
+                const res = await fetch(`${API_URL}/appointments/${encodeURIComponent(id)}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.success) {
+                    alert(data.error || 'Unable to cancel appointment. Please try again.');
+                    return;
+                }
+            } catch (e) {
+                alert('Network error while cancelling appointment. Please try again.');
+                return;
             }
 
-            // Update local storage
             try {
                 const local = JSON.parse(localStorage.getItem('ccc_appointments') || '[]');
-                local.forEach(a => { if (a.id === id) a.status = 'Cancelled'; });
+                local.forEach(a => {
+                    if (String(a.id) === String(id) || String(a.bookingRef || a.booking_ref) === String(id)) {
+                        a.status = 'Cancelled';
+                    }
+                });
                 localStorage.setItem('ccc_appointments', JSON.stringify(local));
             } catch (e) {}
 
+            if (selectedBookingDate) {
+                loadSlotAvailability(selectedBookingDate);
+            }
             openMyAppointmentsModal();
         }
 
@@ -2503,6 +2509,19 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
+        let pendingBookingIdempotency = null;
+
+        function getBookingIdempotencyKey(signature) {
+            if (pendingBookingIdempotency && pendingBookingIdempotency.signature === signature) {
+                return pendingBookingIdempotency.key;
+            }
+            const key = (window.crypto && typeof window.crypto.randomUUID === 'function')
+                ? window.crypto.randomUUID()
+                : ('idem-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10));
+            pendingBookingIdempotency = { signature, key };
+            return key;
+        }
+
         // Submit appointment with strict validation & double-submission guard
         async function submitAppointment() {
             if (isSubmittingAppointment) return;
@@ -2512,8 +2531,8 @@ document.addEventListener('DOMContentLoaded', () => {
             let fbUser = (window.FirebaseDB && window.FirebaseDB.getCurrentUser) ? window.FirebaseDB.getCurrentUser() : null;
             let authToken = await getFreshAuthToken();
 
-            // Genuinely logged out check: neither local user nor Firebase user exists
-            if (!currentUser && !fbUser) {
+            // Genuinely logged out or missing token check
+            if ((!currentUser && !fbUser) || !authToken) {
                 showApptAlert('warning', 'Account Required', 'To submit an appointment, you must first create an account and log in. Your consultation details and booking confirmation will be safely saved to your personal student portal.');
                 openAuthModal('signin');
                 showAuthAlert('Please sign in or create an account to confirm and submit your appointment.');
@@ -2602,6 +2621,7 @@ document.addEventListener('DOMContentLoaded', () => {
             submitBtn.disabled = true;
             if (submitBtnText) submitBtnText.textContent = 'Securing Appointment…';
 
+            const idempotencyKey = getBookingIdempotencyKey(`${branchVal}|${serviceVal}|${dateVal}|${timeVal}|${cleanPhone}`);
             const payload = {
                 name: nameVal,
                 email: emailVal,
@@ -2616,19 +2636,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 time: timeVal,
                 mode: 'In-Person',
                 notes: '',
-                consent: true
+                consent: true,
+                idempotencyKey
             };
 
             let result = null;
-            let fbBooking = null;
 
-            // 1. Submit directly to authoritative backend API first (instant, validates capacity & syncs to Firestore)
+            // Submit strictly to authoritative backend API (atomic capacity, validation & durable persistence)
             try {
-                const headers = { 'Content-Type': 'application/json' };
-                if (authToken) headers['Authorization'] = 'Bearer ' + authToken;
+                const headers = {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + authToken,
+                    'Idempotency-Key': idempotencyKey
+                };
 
                 const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), 8000);
+                const timeoutId = setTimeout(() => controller.abort(), 10000);
 
                 const res = await fetch(`${API_URL}/appointments`, {
                     method: 'POST',
@@ -2638,10 +2661,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
                 clearTimeout(timeoutId);
 
-                result = await res.json();
+                result = await res.json().catch(() => ({}));
 
                 if (!res.ok || !result.success) {
-                    // Check if rejected specifically for auth failure
                     if (res.status === 401 && result.requireAuth) {
                         showApptAlert('error', 'Session Expired', result.error || 'Your session has expired or is invalid. Please log in again to confirm your appointment.');
                         openAuthModal('signin');
@@ -2653,45 +2675,29 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
 
                     showApptAlert('error', 'Booking Notice', result.error || 'Failed to complete appointment booking. Please try another slot.');
-                    await loadSlotAvailability(dateVal);
+                    if (res.status < 500) {
+                        pendingBookingIdempotency = null;
+                        await loadSlotAvailability(dateVal);
+                    }
                     submitBtn.disabled = false;
                     if (submitBtnText) submitBtnText.textContent = 'Confirm & Book Appointment';
                     isSubmittingAppointment = false;
                     return;
                 }
             } catch (err) {
-                console.warn('Backend API submission note:', err);
-
-                // Fallback: If backend is unreachable, try client Firebase save with short 4s timeout
-                if (window.FirebaseDB && window.FirebaseDB.saveBooking) {
-                    try {
-                        const bookingPayload = {
-                            ...payload,
-                            user_id: (fbUser && fbUser.uid) || currentUser.uid || currentUser.id,
-                            email: (fbUser && fbUser.email) || currentUser.email || emailVal
-                        };
-                        const fbPromise = window.FirebaseDB.saveBooking(bookingPayload);
-                        const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('Firebase timeout')), 4000));
-                        fbBooking = await Promise.race([fbPromise, timeoutPromise]);
-                        result = { success: true, appointment: fbBooking };
-                    } catch (fbErr) {
-                        console.warn('Fallback Firebase save note:', fbErr);
-                    }
-                }
-
-                if (!result || !result.success) {
-                    showApptAlert('error', 'Network Error', 'Could not complete appointment booking. Please check your connection and try again.');
-                    submitBtn.disabled = false;
-                    if (submitBtnText) submitBtnText.textContent = 'Confirm & Book Appointment';
-                    isSubmittingAppointment = false;
-                    return;
-                }
+                console.warn('Backend API submission error:', err);
+                showApptAlert('error', 'Booking Server Unavailable', 'Could not reach our booking server to reserve your slot. Please check your connection and try again.');
+                submitBtn.disabled = false;
+                if (submitBtnText) submitBtnText.textContent = 'Confirm & Book Appointment';
+                isSubmittingAppointment = false;
+                return;
             }
 
-            // Successful booking!
+            // Successful durable booking!
+            pendingBookingIdempotency = null;
             dismissApptAlert();
             const appt = result.appointment;
-            const ref = appt.bookingRef || appt.booking_ref || ('CCC-' + (appt.id || Math.floor(100000 + Math.random() * 900000)));
+            const ref = appt.bookingRef || appt.booking_ref || ('CCC-' + (appt.id || ''));
 
             // Fill confirmation card
             document.getElementById('confirm-id').textContent = ref;
@@ -2715,37 +2721,15 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('appt-confirm-view').classList.remove('hidden');
             scrollToBookingSection();
 
-            // Background non-blocking sync to client Firebase (never blocks the user interface)
-            if (window.FirebaseDB && !fbBooking) {
-                try {
-                    const bgPayload = {
-                        ...payload,
-                        booking_ref: ref,
-                        user_id: (fbUser && fbUser.uid) || currentUser.uid || currentUser.id,
-                        email: (fbUser && fbUser.email) || currentUser.email || emailVal
-                    };
-                    if (typeof window.FirebaseDB.saveBooking === 'function') {
-                        window.FirebaseDB.saveBooking(bgPayload).catch(() => {});
-                    }
-                    if ((emailVal || cleanPhone) && typeof window.FirebaseDB.saveUser === 'function') {
-                        window.FirebaseDB.saveUser({
-                            name: nameVal,
-                            email: emailVal,
-                            phone: cleanPhone,
-                            role: 'student',
-                            uid: (fbUser && fbUser.uid) || currentUser.uid || ''
-                        }).catch(() => {});
-                    }
-                } catch(e) {}
-            }
-
             // Rule 8: Automatically update slot availability after every successful appointment
             loadSlotAvailability(dateVal);
 
-            // Store in user appointments locally
+            // Store in local cache cleanly without duplicating
             try {
                 const existing = JSON.parse(localStorage.getItem('ccc_appointments') || '[]');
-                existing.unshift(appt);
+                if (!existing.some(item => (item.bookingRef || item.booking_ref) === ref)) {
+                    existing.unshift(appt);
+                }
                 localStorage.setItem('ccc_appointments', JSON.stringify(existing));
             } catch(e) {}
 
@@ -2755,6 +2739,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         function resetAppointmentForm() {
+            pendingBookingIdempotency = null;
             dismissApptAlert();
             document.getElementById('appt-form-view').classList.remove('hidden');
             document.getElementById('appt-confirm-view').classList.add('hidden');

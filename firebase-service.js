@@ -207,30 +207,44 @@ window.FirebaseDB = {
   saveUser: async function(userData) {
     if (!this.init()) throw new Error("Firebase not initialized");
 
-    const payload = {
-      name: userData.name || '',
-      email: (userData.email || '').toLowerCase().trim(),
-      phone: userData.phone || '',
-      created_at: firebase.firestore.FieldValue.serverTimestamp(),
-      created_at_iso: new Date().toISOString(),
-      role: userData.role || 'student'
-    };
-
     const currUser = this.getCurrentUser();
     const uid = (currUser && currUser.uid) || userData.uid || userData.user_id || '';
-    if (uid) payload.uid = uid;
-
-    // Use user auth UID if available to satisfy Firestore security rules (request.auth.uid == userId)
-    if (uid) {
-      await this.db.collection('users').doc(uid).set(payload, { merge: true });
-      return { id: uid, ...payload };
-    } else if (payload.email) {
-      await this.db.collection('users').doc(payload.email).set(payload, { merge: true });
-      return { id: payload.email, ...payload };
-    } else {
-      const docRef = await this.db.collection('users').add(payload);
-      return { id: docRef.id, ...payload };
+    if (!uid) {
+      throw new Error("Authenticated user UID is required to save user profile.");
     }
+
+    const docRef = this.db.collection('users').doc(String(uid));
+    let exists = false;
+    try {
+      const existingSnap = await docRef.get();
+      exists = existingSnap.exists;
+    } catch (e) {
+      exists = false;
+    }
+
+    if (exists) {
+      const updatePayload = {
+        name: userData.name || '',
+        phone: userData.phone || '',
+        updated_at: firebase.firestore.FieldValue.serverTimestamp()
+      };
+      await docRef.update(updatePayload);
+      return { id: String(uid), uid: String(uid), ...updatePayload };
+    }
+
+    const createPayload = {
+      uid: String(uid),
+      name: userData.name || '',
+      email: ((currUser && currUser.email) || userData.email || '').toLowerCase().trim(),
+      phone: userData.phone || '',
+      role: 'student',
+      created_at: firebase.firestore.FieldValue.serverTimestamp(),
+      created_at_iso: new Date().toISOString(),
+      updated_at: firebase.firestore.FieldValue.serverTimestamp()
+    };
+
+    await docRef.set(createPayload);
+    return { id: String(uid), ...createPayload };
   },
 
   getUsers: async function() {

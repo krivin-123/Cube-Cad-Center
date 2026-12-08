@@ -76,22 +76,24 @@ const firebaseAuthService = {
     },
 
     verifyIdToken: async function(idToken) {
-        if (!idToken) throw new Error('Missing token');
-        if (firestoreService.adminAuth) {
-            try {
-                const decoded = await firestoreService.adminAuth.verifyIdToken(idToken);
-                return {
-                    localId: decoded.uid,
-                    email: decoded.email,
-                    displayName: decoded.name || ''
-                };
-            } catch (e) {
-                // fall through to REST if admin verification fails
-            }
+        if (!idToken || typeof idToken !== 'string') throw new Error('Missing token');
+        const isProdEnv = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.NODE_ENV === 'production');
+        if (firestoreService.adminAuth && !( !isProdEnv && process.env.FIREBASE_AUTH_EMULATOR_HOST )) {
+            const decoded = await firestoreService.adminAuth.verifyIdToken(idToken);
+            return {
+                localId: decoded.uid,
+                email: decoded.email || '',
+                displayName: decoded.name || '',
+                emailVerified: Boolean(decoded.email_verified)
+            };
         }
         const res = await this.request('accounts:lookup', { idToken });
         if (res && res.users && res.users.length > 0) {
-            return res.users[0];
+            const u = res.users[0];
+            return {
+                ...u,
+                emailVerified: Boolean(u.emailVerified)
+            };
         }
         throw new Error('User not found for token');
     },
@@ -164,9 +166,17 @@ app.use((err, req, res, next) => {
     }
     next(err);
 });
-app.use(bodyParser.json());
+// This API accepts ordinary JSON only; reject compressed bodies before decoding.
+app.use(bodyParser.json({ limit: '100kb', inflate: false }));
 app.use((err, req, res, next) => {
-    if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
+    if (!err) return next();
+    if (err.type === 'entity.too.large' || err.status === 413) {
+        return res.status(413).json({ error: 'Request payload exceeds the 100 KB limit.' });
+    }
+    if (err.type === 'encoding.unsupported' || err.status === 415) {
+        return res.status(415).json({ error: 'Compressed request bodies are not supported.' });
+    }
+    if (err.type === 'entity.parse.failed' || (err instanceof SyntaxError && err.status === 400 && 'body' in err)) {
         return res.status(400).json({ error: 'Invalid JSON payload' });
     }
     next(err);
@@ -176,6 +186,21 @@ app.use('/private', (req, res) => res.status(404).end());
 
 // Serve static files from public directory only (never expose root server files)
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
+
+const IS_PRODUCTION_ENV = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.NODE_ENV === 'production');
+function useDurableFirestore() {
+    return Boolean(firestoreService.isDurable);
+}
+function ensureBookingPersistenceReady(res) {
+    if (IS_PRODUCTION_ENV && !firestoreService.isDurable) {
+        res.status(503).json({
+            error: 'Booking service temporarily unavailable: durable cloud database credentials are not configured.',
+            code: 'DURABLE_PERSISTENCE_UNAVAILABLE'
+        });
+        return false;
+    }
+    return true;
+}
 
 // --- Health Check Endpoint (Vercel & Production Monitoring) ---
 app.get('/api/health', (req, res) => {
@@ -188,9 +213,12 @@ app.get('/api/health', (req, res) => {
         nodeVersion: process.version,
         firestore: {
             configured: firestoreService.isConfigured,
+            trustedServerAuth: firestoreService.hasTrustedAuth,
+            durable: firestoreService.isDurable,
             mode: firestoreService.mode,
             projectId: firestoreService.projectId
         },
+        durableBookingReady: !IS_PRODUCTION_ENV || firestoreService.isDurable,
         sqliteActive: !!(db && typeof db.run === 'function')
     });
 });
@@ -315,6 +343,8 @@ db.serialize(() => {
             db.run(`ALTER TABLE appointments ADD COLUMN last_called_at TEXT DEFAULT ''`, () => {});
             db.run(`ALTER TABLE appointments ADD COLUMN assigned_caller_id INTEGER DEFAULT 0`, () => {});
             db.run(`ALTER TABLE appointments ADD COLUMN assigned_caller_name TEXT DEFAULT 'Unassigned'`, () => {});
+            db.run(`ALTER TABLE appointments ADD COLUMN idempotency_key TEXT DEFAULT ''`, () => {});
+            db.run(`ALTER TABLE appointments ADD COLUMN updated_at TEXT DEFAULT ''`, () => {});
 
             // Customers table (Excel imported & Direct customer records)
             db.run(`CREATE TABLE IF NOT EXISTS customers (
@@ -508,8 +538,10 @@ function authenticateToken(req, res, next) {
                         id: userData ? userData.id : fbUser.localId,
                         uid: fbUser.localId,
                         email: fbEmail,
+                        emailVerified: Boolean(fbUser.emailVerified),
                         name: (userData && userData.name) || fbUser.displayName || fbEmail.split('@')[0],
                         phone: (userData && userData.phone) || '',
+                        isAdmin: false,
                         isFirebaseUser: true
                     };
                     next();
@@ -542,7 +574,7 @@ function authenticateAdmin(req, res, next) {
 
     jwt.verify(token, SECRET_KEY, (err, payload) => {
         if (err) return res.status(403).json({ error: 'Invalid or expired admin session' });
-        if (!payload.isAdmin) return res.status(403).json({ error: 'Access denied: admin privileges required' });
+        if (payload.isAdmin !== true) return res.status(403).json({ error: 'Access denied: admin privileges required' });
         req.admin = payload;
         next();
     });
@@ -573,7 +605,7 @@ function requireAdmin(req, res, next) {
     if (!user) {
         return res.status(401).send('Unauthorized: Admin authentication required');
     }
-    if (!user.isAdmin && user.role !== 'admin') {
+    if (user.isAdmin !== true || user.role !== 'admin') {
         return res.status(403).send('Forbidden: Admin privileges required');
     }
     req.admin = user;
@@ -623,12 +655,12 @@ function authenticateCaller(req, res, next) {
     if (!token) return res.status(401).json({ error: 'Caller authorization required' });
 
     jwt.verify(token, SECRET_KEY, (err, payload) => {
-        if (err || !payload || (!payload.isCaller && !payload.isAdmin)) {
+        if (err || !payload || (payload.isCaller !== true && payload.isAdmin !== true)) {
             return res.status(403).json({ error: 'Caller or Admin access required' });
         }
 
         // If admin session, grant caller access as Admin
-        if (payload.isAdmin) {
+        if (payload.isAdmin === true) {
             req.caller = payload;
             return next();
         }
@@ -693,13 +725,32 @@ function optionalAuth(req, res, next) {
     });
 }
 
+// --- Verified Booking Ownership Check (Strict UID primary, safe legacy compatibility) ---
+function userOwnsBooking(user, booking) {
+    if (!user || !booking) return false;
+    const verifiedUid = String(user.uid || '').trim();
+    const verifiedId = (user.id !== undefined && user.id !== null) ? String(user.id).trim() : '';
+    const bookingUserId = (booking.user_id !== undefined && booking.user_id !== null) ? String(booking.user_id).trim() : '';
+    const hasExplicitOwner = Boolean(bookingUserId && bookingUserId !== '0' && bookingUserId !== 'null' && bookingUserId !== 'undefined');
+
+    if (hasExplicitOwner) {
+        return Boolean((verifiedUid && bookingUserId === verifiedUid) || (verifiedId && bookingUserId === verifiedId));
+    }
+
+    // Legacy compatibility: only match unowned/pre-UID bookings when verified user email matches
+    const verifiedEmail = String(user.email || '').toLowerCase().trim();
+    const bookingEmail = String(booking.email || '').toLowerCase().trim();
+    if (!verifiedEmail || !bookingEmail) return false;
+    return Boolean((user.emailVerified === true || !user.isFirebaseUser) && verifiedEmail === bookingEmail);
+}
+
 // --- Mandatory User Authentication Middleware for Booking ---
 function requireUserAuth(req, res, next) {
     const authHeader = req.headers['authorization'];
     const token = authHeader && authHeader.split(' ')[1];
     if (!token) {
         return res.status(401).json({
-            error: 'Authentication required. To submit an appointment, you must first create an account and log in.',
+            error: 'Authentication required. To submit or manage an appointment, you must first create an account and log in.',
             requireAuth: true
         });
     }
@@ -711,7 +762,7 @@ function requireUserAuth(req, res, next) {
             return next();
         }
 
-        // 2. Fallback: Verify Firebase ID token via Google Identity Toolkit
+        // 2. Fallback: Verify Firebase ID token via Admin SDK or Identity Toolkit
         firebaseAuthService.verifyIdToken(token)
             .then(fbUser => {
                 const fbEmail = (fbUser.email || '').toLowerCase().trim();
@@ -720,8 +771,10 @@ function requireUserAuth(req, res, next) {
                         id: localUser ? localUser.id : fbUser.localId,
                         uid: fbUser.localId,
                         email: fbEmail,
+                        emailVerified: Boolean(fbUser.emailVerified),
                         name: (localUser && localUser.name) || fbUser.displayName || fbEmail.split('@')[0],
                         phone: (localUser && localUser.phone) || '',
+                        isAdmin: false,
                         isFirebaseUser: true
                     };
                     next();
@@ -742,7 +795,7 @@ function requireUserAuth(req, res, next) {
             })
             .catch(() => {
                 return res.status(401).json({
-                    error: 'Your session has expired or is invalid. Please log in again to confirm your appointment.',
+                    error: 'Your session has expired or is invalid. Please log in again to continue.',
                     requireAuth: true
                 });
             });
@@ -1083,28 +1136,37 @@ function withSlotLock(slotKey, asyncFn) {
 // Rate limiters for spam prevention
 const ipRateLimits = new Map();
 const phoneRateLimits = new Map();
-function checkBookingRateLimits(req, phoneDigits) {
+function isBookingRateLimited(req, phoneDigits) {
     const ip = req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket.remoteAddress || '127.0.0.1';
     const now = Date.now();
-
-    // IP limit: 10 bookings per 15 minutes
     const ipHistory = (ipRateLimits.get(ip) || []).filter(t => now - t < 15 * 60 * 1000);
     if (ipHistory.length >= 10) {
         return { limited: true, error: 'Too many requests from this IP. Please try again after 15 minutes.' };
     }
-    ipHistory.push(now);
-    ipRateLimits.set(ip, ipHistory);
-
-    // Phone limit: 3 bookings per 24 hours
     if (phoneDigits) {
         const phoneHistory = (phoneRateLimits.get(phoneDigits) || []).filter(t => now - t < 24 * 60 * 60 * 1000);
         if (phoneHistory.length >= 3) {
             return { limited: true, error: 'Maximum daily appointment bookings reached for this phone number. Please call us directly for assistance.' };
         }
+    }
+    return { limited: false };
+}
+function recordBookingRateLimitHit(req, phoneDigits) {
+    const ip = req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket.remoteAddress || '127.0.0.1';
+    const now = Date.now();
+    const ipHistory = (ipRateLimits.get(ip) || []).filter(t => now - t < 15 * 60 * 1000);
+    ipHistory.push(now);
+    ipRateLimits.set(ip, ipHistory);
+    if (phoneDigits) {
+        const phoneHistory = (phoneRateLimits.get(phoneDigits) || []).filter(t => now - t < 24 * 60 * 60 * 1000);
         phoneHistory.push(now);
         phoneRateLimits.set(phoneDigits, phoneHistory);
     }
-
+}
+function checkBookingRateLimits(req, phoneDigits) {
+    const check = isBookingRateLimited(req, phoneDigits);
+    if (check.limited) return check;
+    recordBookingRateLimitHit(req, phoneDigits);
     return { limited: false };
 }
 
@@ -1196,6 +1258,8 @@ const VALID_SERVICES = [
 
 // --- Public: Check Appointment Slot Availability (Capacity: Max 3 users/slot, Asia/Kolkata timezone) ---
 app.get('/api/appointments/availability', (req, res) => {
+    if (!ensureBookingPersistenceReady(res)) return;
+
     const { today, maxDate } = getKolkataTimeInfo();
     const date = (req.query.date || today).trim();
 
@@ -1209,22 +1273,12 @@ app.get('/api/appointments/availability', (req, res) => {
     const isPast = date < today;
     const isBeyondWindow = date > maxDate;
 
-    // Get time slots from settings
-    db.get(`SELECT value FROM settings WHERE key = 'appointment_time_slots'`, (err, settingRow) => {
-        let allowedSlots = DEFAULT_SLOTS;
-        if (!err && settingRow && settingRow.value) {
-            try {
-                const parsed = JSON.parse(settingRow.value);
-                if (Array.isArray(parsed) && parsed.length > 0) allowedSlots = parsed;
-            } catch (e) {}
-        }
-
-        // If Sunday, past, or beyond window, slots are closed
+    const respondWithSlots = (allowedSlots, counts) => {
         if (isSunday || isPast || isBeyondWindow) {
-            const closedReason = isSunday 
+            const closedReason = isSunday
                 ? 'Sundays are holidays. Cube Cad Center is closed on Sundays.'
-                : isPast 
-                    ? 'Cannot book appointments for past dates.' 
+                : isPast
+                    ? 'Cannot book appointments for past dates.'
                     : 'Bookings are only available within the next 7 days.';
 
             const closedSlots = allowedSlots.map(slot => ({
@@ -1253,56 +1307,88 @@ app.get('/api/appointments/availability', (req, res) => {
             });
         }
 
-        // Filter out passed slots if date is today in Asia/Kolkata
         const unpassedSlots = (date === today)
             ? allowedSlots.filter(slot => !isSlotPassedKolkata(date, slot))
             : allowedSlots;
 
-        // Query booked slots count for this date
+        const slots = unpassedSlots.map(slot => {
+            const booked = counts[slot] || 0;
+            const available = Math.max(0, 3 - booked);
+            const isFullyBooked = available === 0;
+
+            let label = '';
+            if (isFullyBooked) {
+                label = 'Fully Booked';
+            } else if (available === 1) {
+                label = '1 slot left';
+            }
+
+            return {
+                slot,
+                booked,
+                available,
+                max: 3,
+                isFullyBooked,
+                label,
+                statusLabel: label
+            };
+        });
+
+        res.json({
+            success: true,
+            date,
+            today,
+            maxDate,
+            isSunday: false,
+            isPast: false,
+            isBeyondWindow: false,
+            isAvailableDay: true,
+            slots,
+            timeSlots: slots
+        });
+    };
+
+    // Get time slots from settings (local SQLite when present; fallback DEFAULT_SLOTS)
+    const loadAllowedSlots = () => new Promise((resolve) => {
+        if (db && typeof db.get === 'function') {
+            db.get(`SELECT value FROM settings WHERE key = 'appointment_time_slots'`, (err, settingRow) => {
+                let allowedSlots = DEFAULT_SLOTS;
+                if (!err && settingRow && settingRow.value) {
+                    try {
+                        const parsed = JSON.parse(settingRow.value);
+                        if (Array.isArray(parsed) && parsed.length > 0) allowedSlots = parsed;
+                    } catch (e) {}
+                }
+                resolve(allowedSlots);
+            });
+        } else {
+            resolve(DEFAULT_SLOTS);
+        }
+    });
+
+    loadAllowedSlots().then(async (allowedSlots) => {
+        if (isSunday || isPast || isBeyondWindow) {
+            return respondWithSlots(allowedSlots, {});
+        }
+
+        if (useDurableFirestore()) {
+            try {
+                const counts = await firestoreService.getSlotAvailabilityCounts(date, allowedSlots);
+                return respondWithSlots(allowedSlots, counts);
+            } catch (fsErr) {
+                console.error('Firestore availability error:', fsErr.message);
+                return res.status(503).json({ error: 'Failed to retrieve slot availability from durable database.' });
+            }
+        }
+
         db.all(
-            `SELECT time_slot, COUNT(*) as count FROM appointments WHERE date = ? AND status != 'Cancelled' GROUP BY time_slot`,
+            `SELECT time_slot, COUNT(*) as count FROM appointments WHERE date = ? AND LOWER(COALESCE(status, '')) != 'cancelled' GROUP BY time_slot`,
             [date],
             (countErr, rows) => {
                 if (countErr) return res.status(500).json({ error: 'Failed to retrieve slot availability' });
-
                 const counts = {};
                 (rows || []).forEach(r => { counts[r.time_slot] = r.count; });
-
-                const slots = unpassedSlots.map(slot => {
-                    const booked = counts[slot] || 0;
-                    const available = Math.max(0, 3 - booked);
-                    const isFullyBooked = available === 0;
-
-                    let label = '';
-                    if (isFullyBooked) {
-                        label = 'Fully Booked';
-                    } else if (available === 1) {
-                        label = '1 slot left';
-                    }
-
-                    return {
-                        slot,
-                        booked,
-                        available,
-                        max: 3,
-                        isFullyBooked,
-                        label,
-                        statusLabel: label
-                    };
-                });
-
-                res.json({
-                    success: true,
-                    date,
-                    today,
-                    maxDate,
-                    isSunday: false,
-                    isPast: false,
-                    isBeyondWindow: false,
-                    isAvailableDay: true,
-                    slots,
-                    timeSlots: slots
-                });
+                respondWithSlots(allowedSlots, counts);
             }
         );
     });
@@ -1333,8 +1419,10 @@ app.post('/api/appointments/send-otp', async (req, res) => {
     });
 });
 
-// --- Appointment Booking Endpoint (Guest & Authenticated, Server-Enforced Capacity) ---
-app.post('/api/appointments', optionalAuth, async (req, res) => {
+// --- Appointment Booking Endpoint (Authenticated Users Only, Atomic Server-Enforced Capacity) ---
+app.post('/api/appointments', requireUserAuth, async (req, res) => {
+    if (!ensureBookingPersistenceReady(res)) return;
+
     // 0. Honeypot check for spam bots
     if (req.body.website_url || req.body.hp_company || req.body.organization_role) {
         return res.status(400).json({ error: 'Automated submission detected.' });
@@ -1342,6 +1430,7 @@ app.post('/api/appointments', optionalAuth, async (req, res) => {
 
     const { name, email, phone, program, branch, date, mode, notes, consent } = req.body;
     const timeSlot = req.body.timeSlot || req.body.time_slot || req.body.time || req.body.slot;
+    const idempotencyKey = String(req.get('Idempotency-Key') || req.body.idempotencyKey || '').trim().slice(0, 128);
 
     // 1. Mandatory Input Validation
     const cleanName = (name || '').trim();
@@ -1388,6 +1477,8 @@ app.post('/api/appointments', optionalAuth, async (req, res) => {
 
     const cleanDate = date.trim();
     const cleanTimeSlot = timeSlot.trim();
+    const cleanMode = String(mode || 'In-Person').trim().slice(0, 40) || 'In-Person';
+    const cleanNotes = String(notes || '').trim().slice(0, 500);
 
     // 2. Consent Check (Mandatory DPDP Act 2023 requirement)
     const hasConsented = consent === true || consent === 'true' || consent === 1 || consent === '1';
@@ -1419,13 +1510,7 @@ app.post('/api/appointments', optionalAuth, async (req, res) => {
         }
     }
 
-    // 5. Rate Limiting Check (Spam Prevention)
-    const rateCheck = checkBookingRateLimits(req, normalizedPhone.digits);
-    if (rateCheck.limited) {
-        return res.status(429).json({ error: rateCheck.error });
-    }
-
-    // 6. Asia/Kolkata Date Rules: Today -> Next 7 days, No Sundays, No past time slots for today
+    // 5. Asia/Kolkata Date Rules: Today -> Next 7 days, No Sundays, No past time slots for today
     const { today, maxDate } = getKolkataTimeInfo();
 
     if (cleanDate < today) {
@@ -1441,110 +1526,215 @@ app.post('/api/appointments', optionalAuth, async (req, res) => {
         return res.status(400).json({ error: `The ${cleanTimeSlot} time slot has already passed for today. Please select an upcoming time slot.` });
     }
 
-    // 7. Atomic Concurrency Lock per Slot (Max 3 capacity strictly enforced server-side)
+    // Verified identity (prefer Firebase UID, fallback to authenticated user id)
+    const verifiedUserId = String(req.user.uid || req.user.id || '').trim();
+    const verifiedAccountEmail = String(req.user.email || '').toLowerCase().trim();
+    if (!verifiedUserId) {
+        return res.status(401).json({ error: 'Verified account identity is required to confirm an appointment.', requireAuth: true });
+    }
+
+    // 6. Durable Cloud Firestore Transaction Path (Authoritative across all instances)
+    if (useDurableFirestore()) {
+        try {
+            const isReplay = idempotencyKey ? await firestoreService.isIdempotencyReplay(verifiedUserId, idempotencyKey) : false;
+            if (!isReplay) {
+                const rateCheck = checkBookingRateLimits(req, normalizedPhone.digits);
+                if (rateCheck.limited) return res.status(429).json({ error: rateCheck.error });
+            }
+
+            const txResult = await firestoreService.createBookingTransactional({
+                user_id: verifiedUserId,
+                account_email: verifiedAccountEmail,
+                name: cleanName,
+                email: cleanEmail || verifiedAccountEmail,
+                phoneDigits: normalizedPhone.digits,
+                phoneFormatted: normalizedPhone.formatted,
+                program: serviceChoice,
+                branch: branchChoice,
+                date: cleanDate,
+                time_slot: cleanTimeSlot,
+                mode: cleanMode,
+                notes: cleanNotes,
+                consentTimestamp,
+                bookingRefGenerator: generateAppointmentId,
+                idempotencyKey
+            });
+
+            // Mirror to local SQLite only in local dev (non-production)
+            if (!IS_PRODUCTION_ENV && !txResult.idempotentReplay && db && typeof db.run === 'function') {
+                const a = txResult.appointment;
+                db.run(
+                    `INSERT INTO appointments (booking_ref, user_id, name, email, phone, program, branch, date, time_slot, mode, notes, status, idempotency_key)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                    [a.bookingRef, verifiedUserId, cleanName, a.email, normalizedPhone.digits, serviceChoice, branchChoice, cleanDate, cleanTimeSlot, cleanMode, cleanNotes, 'Pending', idempotencyKey],
+                    () => {}
+                );
+            }
+
+            if (!txResult.idempotentReplay) {
+                notificationService.notifyAppointmentCreated(txResult.appointment).catch(err => {
+                    console.warn('Notification dispatch error:', err.message);
+                });
+            }
+
+            return res.json({
+                success: true,
+                idempotentReplay: Boolean(txResult.idempotentReplay),
+                message: 'Appointment request submitted! Status is Pending approval.',
+                appointment: txResult.appointment,
+                remainingSlots: txResult.remainingSlots
+            });
+        } catch (fsErr) {
+            if (fsErr.code === 'DUPLICATE_BOOKING' || fsErr.code === 'SLOT_FULL') {
+                return res.status(400).json({ error: fsErr.message });
+            }
+            if (fsErr.code === 'IDEMPOTENCY_CONFLICT') {
+                return res.status(409).json({ error: fsErr.message });
+            }
+            console.error('Durable Firestore booking error:', fsErr.message);
+            return res.status(503).json({ error: 'Unable to save appointment durably at this time. Please try again.' });
+        }
+    }
+
+    // 7. Local Development SQLite Atomic Lock Path (non-production only)
     const slotKey = `${cleanDate}:${cleanTimeSlot}`;
 
     try {
         await withSlotLock(slotKey, async () => {
             return new Promise((resolve, reject) => {
-                // Check duplicate booking for same phone and slot on this date
-                db.get(
-                    `SELECT id FROM appointments WHERE date = ? AND time_slot = ? AND (phone = ? OR phone = ?) AND status != 'Cancelled'`,
-                    [cleanDate, cleanTimeSlot, normalizedPhone.digits, normalizedPhone.formatted],
-                    (dupErr, dupRow) => {
-                        if (dupErr) return reject(new Error('Database error during duplicate check'));
-                        if (dupRow) {
-                            res.status(400).json({ error: `You already have an appointment booked for ${cleanDate} at ${cleanTimeSlot}.` });
-                            return resolve();
+                const finishWithExisting = (existingRow) => {
+                    db.get(
+                        `SELECT COUNT(*) as count FROM appointments WHERE date = ? AND time_slot = ? AND LOWER(COALESCE(status, '')) != 'cancelled'`,
+                        [cleanDate, cleanTimeSlot],
+                        (cntErr, cntRow) => {
+                            if (cntErr) return reject(new Error('Database error during availability calculation'));
+                            const remainingSlots = Math.max(0, 3 - (cntRow ? cntRow.count : 0));
+                            res.json({
+                                success: true,
+                                idempotentReplay: true,
+                                message: 'Appointment request submitted! Status is Pending approval.',
+                                appointment: {
+                                    id: existingRow.id,
+                                    bookingRef: existingRow.booking_ref,
+                                    name: existingRow.name,
+                                    email: existingRow.email,
+                                    phone: normalizedPhone.formatted,
+                                    program: existingRow.program,
+                                    branch: existingRow.branch,
+                                    date: existingRow.date,
+                                    timeSlot: existingRow.time_slot,
+                                    mode: existingRow.mode || 'In-Person',
+                                    notes: existingRow.notes || '',
+                                    status: existingRow.status || 'Pending',
+                                    consentTimestamp
+                                },
+                                remainingSlots
+                            });
+                            resolve();
                         }
+                    );
+                };
 
-                        // Strict Capacity Check (Max 3 users per time slot)
-                        db.get(
-                            `SELECT COUNT(*) as count FROM appointments WHERE date = ? AND time_slot = ? AND status != 'Cancelled'`,
-                            [cleanDate, cleanTimeSlot],
-                            (capErr, capRow) => {
-                                if (capErr) return reject(new Error('Database error during capacity check'));
+                const runInsertFlow = () => {
+                    const rateCheck = checkBookingRateLimits(req, normalizedPhone.digits);
+                    if (rateCheck.limited) {
+                        res.status(429).json({ error: rateCheck.error });
+                        return resolve();
+                    }
 
-                                const currentBookings = capRow ? capRow.count : 0;
-                                if (currentBookings >= 3) {
-                                    res.status(400).json({
-                                        error: `The ${cleanTimeSlot} time slot on ${cleanDate} is Fully Booked (maximum 3 appointments reached). Please choose another time slot.`
-                                    });
+                    // Check duplicate booking for same phone OR same verified user on this date & slot
+                    db.get(
+                        `SELECT id FROM appointments WHERE date = ? AND time_slot = ? AND (phone = ? OR phone = ? OR CAST(user_id AS TEXT) = ?) AND LOWER(COALESCE(status, '')) != 'cancelled'`,
+                        [cleanDate, cleanTimeSlot, normalizedPhone.digits, normalizedPhone.formatted, verifiedUserId],
+                        (dupErr, dupRow) => {
+                            if (dupErr) return reject(new Error('Database error during duplicate check'));
+                            if (dupRow) {
+                                res.status(400).json({ error: `You already have an appointment booked for ${cleanDate} at ${cleanTimeSlot}.` });
+                                return resolve();
+                            }
+
+                            // Strict Capacity Check (Max 3 users per time slot)
+                            db.get(
+                                `SELECT COUNT(*) as count FROM appointments WHERE date = ? AND time_slot = ? AND LOWER(COALESCE(status, '')) != 'cancelled'`,
+                                [cleanDate, cleanTimeSlot],
+                                (capErr, capRow) => {
+                                    if (capErr) return reject(new Error('Database error during capacity check'));
+
+                                    const currentBookings = capRow ? capRow.count : 0;
+                                    if (currentBookings >= 3) {
+                                        res.status(400).json({
+                                            error: `The ${cleanTimeSlot} time slot on ${cleanDate} is Fully Booked (maximum 3 appointments reached). Please choose another time slot.`
+                                        });
+                                        return resolve();
+                                    }
+
+                                    const bookingRef = generateAppointmentId(cleanDate);
+                                    db.run(
+                                        `INSERT INTO appointments (booking_ref, user_id, name, email, phone, program, branch, date, time_slot, mode, notes, status, idempotency_key)
+                                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                                        [bookingRef, verifiedUserId, cleanName, cleanEmail || verifiedAccountEmail, normalizedPhone.digits, serviceChoice, branchChoice, cleanDate, cleanTimeSlot, cleanMode, cleanNotes, 'Pending', idempotencyKey],
+                                        function(insertErr) {
+                                            if (insertErr) return reject(new Error('Failed to record appointment in database: ' + insertErr.message));
+
+                                            const newCount = currentBookings + 1;
+                                            const remainingSlots = Math.max(0, 3 - newCount);
+                                            const newId = this ? this.lastID : Date.now();
+
+                                            const newAppointment = {
+                                                id: newId,
+                                                bookingRef,
+                                                name: cleanName,
+                                                email: cleanEmail || verifiedAccountEmail,
+                                                phone: normalizedPhone.formatted,
+                                                program: serviceChoice,
+                                                branch: branchChoice,
+                                                date: cleanDate,
+                                                timeSlot: cleanTimeSlot,
+                                                mode: cleanMode,
+                                                notes: cleanNotes,
+                                                status: 'Pending',
+                                                consentTimestamp
+                                            };
+
+                                            notificationService.notifyAppointmentCreated(newAppointment).catch(err => {
+                                                console.warn('Notification dispatch error:', err.message);
+                                            });
+
+                                            res.json({
+                                                success: true,
+                                                idempotentReplay: false,
+                                                message: 'Appointment request submitted! Status is Pending approval.',
+                                                appointment: newAppointment,
+                                                remainingSlots
+                                            });
+                                            resolve();
+                                        }
+                                    );
+                                }
+                            );
+                        }
+                    );
+                };
+
+                if (idempotencyKey) {
+                    db.get(
+                        `SELECT * FROM appointments WHERE CAST(user_id AS TEXT) = ? AND idempotency_key = ? LIMIT 1`,
+                        [verifiedUserId, idempotencyKey],
+                        (idemErr, existingRow) => {
+                            if (idemErr) return reject(new Error('Database error during idempotency check'));
+                            if (existingRow) {
+                                if (existingRow.date !== cleanDate || String(existingRow.time_slot || '').toLowerCase() !== cleanTimeSlot.toLowerCase()) {
+                                    res.status(409).json({ error: 'Idempotency-Key cannot be reused for a different date or time slot.' });
                                     return resolve();
                                 }
-
-                                // Generate server-side unique appointment ID
-                                const bookingRef = generateAppointmentId(cleanDate);
-                                const userId = req.user ? req.user.id : null;
-
-                                db.run(
-                                    `INSERT INTO appointments (booking_ref, user_id, name, email, phone, program, branch, date, time_slot, mode, notes, status) 
-                                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-                                    [bookingRef, userId, cleanName, cleanEmail, normalizedPhone.digits, serviceChoice, branchChoice, cleanDate, cleanTimeSlot, mode || 'In-Person', notes || '', 'Pending'],
-                                    function(insertErr) {
-                                        if (insertErr) return reject(new Error('Failed to record appointment in database: ' + insertErr.message));
-
-                                        const newCount = currentBookings + 1;
-                                        const remainingSlots = Math.max(0, 3 - newCount);
-                                        const newId = this ? this.lastID : Date.now();
-
-                                        const newAppointment = {
-                                            id: newId,
-                                            bookingRef,
-                                            name: cleanName,
-                                            email: cleanEmail,
-                                            phone: normalizedPhone.formatted,
-                                            program: serviceChoice,
-                                            branch: branchChoice,
-                                            date: cleanDate,
-                                            timeSlot: cleanTimeSlot,
-                                            mode: mode || 'In-Person',
-                                            notes: notes || '',
-                                            status: 'Pending',
-                                            consentTimestamp
-                                        };
-
-                                        // Sync to Cloud Firestore for permanent production persistence
-                                        firestoreService.setDocument('bookings', String(bookingRef || newId), {
-                                            id: newId,
-                                            booking_ref: bookingRef,
-                                            user_id: String(userId || ''),
-                                            name: cleanName,
-                                            email: cleanEmail,
-                                            phone: normalizedPhone.digits,
-                                            program: serviceChoice,
-                                            branch: branchChoice,
-                                            date: cleanDate,
-                                            time_slot: cleanTimeSlot,
-                                            mode: mode || 'In-Person',
-                                            notes: notes || '',
-                                            status: 'Pending',
-                                            assigned_caller_id: 0,
-                                            assigned_caller_name: 'Unassigned',
-                                            call_status: 'Not Called',
-                                            consent_timestamp: consentTimestamp,
-                                            created_at: new Date().toISOString()
-                                        }).catch(e => console.warn('Firestore booking sync note:', e.message));
-
-                                        // Dispatch Notifications (Email & SMS) Post-Commit (non-blocking)
-                                        notificationService.notifyAppointmentCreated(newAppointment).catch(err => {
-                                            console.warn('Notification dispatch error:', err.message);
-                                        });
-
-                                        res.json({
-                                            success: true,
-                                            message: 'Appointment request submitted! Status is Pending approval.',
-                                            appointment: newAppointment,
-                                            remainingSlots
-                                        });
-
-                                        resolve();
-                                    }
-                                );
+                                return finishWithExisting(existingRow);
                             }
-                        );
-                    }
-                );
+                            runInsertFlow();
+                        }
+                    );
+                } else {
+                    runInsertFlow();
+                }
             });
         });
     } catch (lockErr) {
@@ -1604,65 +1794,93 @@ app.post('/api/admin/time-slots', authenticateAdmin, (req, res) => {
     });
 });
 
-// --- Get Appointments for Logged In User or Guest (by email, phone, or bookingRef) ---
-app.get('/api/appointments/my', optionalAuth, (req, res) => {
-    const email = req.query.email || (req.user && req.user.email);
-    const phone = req.query.phone || (req.user && req.user.phone);
-    const ref = req.query.ref || req.query.booking_ref;
+// --- Get Appointments for Verified Authenticated User Only ---
+app.get('/api/appointments/my', requireUserAuth, async (req, res) => {
+    if (!ensureBookingPersistenceReady(res)) return;
+    const refFilter = String(req.query.ref || req.query.booking_ref || '').trim();
 
-    if (!email && !phone && !ref) {
-        return res.status(400).json({ error: 'Email, phone, or appointment reference required' });
-    }
-
-    let sql = `SELECT * FROM appointments WHERE 1=1`;
-    const params = [];
-    if (email) {
-        sql += ` AND LOWER(email) = ?`;
-        params.push(email.trim().toLowerCase());
-    }
-    if (phone) {
-        const clean10 = String(phone).replace(/\D/g, '').slice(-10);
-        sql += ` AND (phone LIKE ? OR phone = ?)`;
-        params.push(`%${clean10}`, phone.trim());
-    }
-    if (ref) {
-        sql += ` AND (booking_ref = ? OR id = ?)`;
-        params.push(ref.trim(), ref.trim());
-    }
-    sql += ` ORDER BY id DESC`;
-
-    db.all(sql, params, async (err, rows) => {
-        if (!err && rows && rows.length > 0) {
-            return res.json({ success: true, appointments: rows });
-        }
-
-        // Fallback: Query Cloud Firestore bookings
+    if (useDurableFirestore()) {
         try {
-            if (email) {
-                const fbList = await firestoreService.getBookingsForEmail(email.trim().toLowerCase());
-                if (fbList && fbList.length > 0) {
-                    return res.json({ success: true, appointments: fbList });
-                }
+            let owned = await firestoreService.getBookingsForOwner(req.user, userOwnsBooking);
+            if (refFilter) {
+                owned = owned.filter(b => String(b.booking_ref || '') === refFilter || String(b.id || '') === refFilter);
             }
-        } catch (fe) {}
+            return res.json({ success: true, appointments: owned });
+        } catch (fsErr) {
+            console.error('Firestore fetch own bookings error:', fsErr.message);
+            return res.status(503).json({ error: 'Failed to retrieve your appointments from durable database.' });
+        }
+    }
 
-        res.json({ success: true, appointments: rows || [] });
+    db.all(`SELECT * FROM appointments ORDER BY id DESC`, [], (err, rows) => {
+        if (err) return res.status(500).json({ error: 'Failed to load appointments' });
+        let owned = (rows || []).filter(r => userOwnsBooking(req.user, r));
+        if (refFilter) {
+            owned = owned.filter(r => String(r.booking_ref || '') === refFilter || String(r.id || '') === refFilter);
+        }
+        res.json({ success: true, appointments: owned });
     });
 });
 
-// --- Cancel Appointment (Frees the Slot) ---
-app.delete('/api/appointments/:id', optionalAuth, (req, res) => {
-    const id = req.params.id;
-    db.get(`SELECT * FROM appointments WHERE id = ? OR booking_ref = ?`, [id, id], (fetchErr, appointment) => {
-        // Cancel in Firestore
-        firestoreService.updateDocument('bookings', String(id), { status: 'Cancelled' }).catch(() => {});
-        db.run(`UPDATE appointments SET status = 'Cancelled' WHERE id = ? OR booking_ref = ?`, [id, id], function(err) {
-            if (err) return res.status(500).json({ error: 'Failed to cancel appointment' });
-            if (appointment) {
-                notificationService.notifyStatusChange(appointment, 'Cancelled').catch(() => {});
+// --- Cancel Appointment (Verified Owner or Explicit Admin Only; Frees Slot Durably) ---
+app.delete('/api/appointments/:id', requireUserAuth, async (req, res) => {
+    if (!ensureBookingPersistenceReady(res)) return;
+    const id = String(req.params.id || '').trim();
+    if (!id) return res.status(400).json({ error: 'Appointment identifier required' });
+
+    const canCancel = (booking) => userOwnsBooking(req.user, booking) || req.user.isAdmin === true;
+
+    if (useDurableFirestore()) {
+        try {
+            const txRes = await firestoreService.cancelBookingTransactional(id, canCancel);
+            if (txRes.notFound) return res.status(404).json({ error: 'Appointment not found' });
+            if (txRes.forbidden) return res.status(403).json({ error: 'Access denied: you are not authorized to cancel this appointment.' });
+            if (txRes.invalidState) return res.status(400).json({ error: txRes.message });
+            if (txRes.alreadyCancelled) {
+                return res.json({ success: true, alreadyCancelled: true, message: 'Appointment is already cancelled.' });
             }
-            res.json({ success: true, message: 'Appointment cancelled successfully. Time slot is now freed.' });
-        });
+
+            if (!IS_PRODUCTION_ENV && db && typeof db.run === 'function') {
+                db.run(`UPDATE appointments SET status = 'Cancelled', updated_at = ? WHERE id = ? OR booking_ref = ?`,
+                    [new Date().toISOString(), id, id], () => {});
+            }
+
+            notificationService.notifyStatusChange(txRes.appointment, 'Cancelled').catch(() => {});
+            return res.json({ success: true, message: 'Appointment cancelled successfully. Time slot is now freed.' });
+        } catch (fsErr) {
+            console.error('Firestore cancel booking error:', fsErr.message);
+            return res.status(503).json({ error: 'Failed to cancel appointment in durable database.' });
+        }
+    }
+
+    db.get(`SELECT * FROM appointments WHERE id = ? OR booking_ref = ?`, [id, id], (fetchErr, appointment) => {
+        if (fetchErr) return res.status(500).json({ error: 'Failed to look up appointment' });
+        if (!appointment) return res.status(404).json({ error: 'Appointment not found' });
+        if (!canCancel(appointment)) {
+            return res.status(403).json({ error: 'Access denied: you are not authorized to cancel this appointment.' });
+        }
+
+        const stLower = String(appointment.status || '').trim().toLowerCase();
+        if (stLower === 'cancelled') {
+            return res.json({ success: true, alreadyCancelled: true, message: 'Appointment is already cancelled.' });
+        }
+        if (stLower === 'completed') {
+            return res.status(400).json({ error: 'Completed appointments cannot be cancelled.' });
+        }
+
+        const slotKey = `${appointment.date}:${appointment.time_slot}`;
+        withSlotLock(slotKey, () => new Promise((resolve) => {
+            db.run(`UPDATE appointments SET status = 'Cancelled', updated_at = ? WHERE id = ? OR booking_ref = ?`,
+                [new Date().toISOString(), id, id], function(err) {
+                    if (err) {
+                        res.status(500).json({ error: 'Failed to cancel appointment' });
+                        return resolve();
+                    }
+                    notificationService.notifyStatusChange(appointment, 'Cancelled').catch(() => {});
+                    res.json({ success: true, message: 'Appointment cancelled successfully. Time slot is now freed.' });
+                    resolve();
+                });
+        }));
     });
 });
 
@@ -1674,7 +1892,7 @@ app.get('/api/courses', (req, res) => {
     });
 });
 
-app.post('/api/courses', authenticateToken, (req, res) => {
+app.post('/api/courses', authenticateAdmin, (req, res) => {
     const { title, desc, icon, date } = req.body;
     db.run(`INSERT INTO courses (title, desc, icon, date) VALUES (?, ?, ?, ?)`, 
         [title, desc, icon, date], 
@@ -1685,7 +1903,7 @@ app.post('/api/courses', authenticateToken, (req, res) => {
     );
 });
 
-app.delete('/api/courses/:id', authenticateToken, (req, res) => {
+app.delete('/api/courses/:id', authenticateAdmin, (req, res) => {
     const id = req.params.id;
     db.run(`DELETE FROM courses WHERE id = ?`, id, function(err) {
         if (err) return res.status(500).json({ error: err.message });
@@ -1705,7 +1923,7 @@ app.get('/api/settings', (req, res) => {
     });
 });
 
-app.post('/api/settings', authenticateToken, (req, res) => {
+app.post('/api/settings', authenticateAdmin, (req, res) => {
     const { maintenance } = req.body;
     db.run(`UPDATE settings SET value = ? WHERE key = 'maintenance'`, 
         [maintenance ? 'true' : 'false'], 
@@ -1875,8 +2093,37 @@ app.get('/api/admin/stats', authenticateAdmin, (req, res) => {
 
 
 // --- Admin: Get All Appointments ---
-app.get('/api/admin/appointments', authenticateAdmin, (req, res) => {
+app.get('/api/admin/appointments', authenticateAdmin, async (req, res) => {
     const { status, search, date, limit, offset } = req.query;
+
+    if (useDurableFirestore()) {
+        try {
+            let filtered = await firestoreService.listDocuments('bookings');
+            if (status && status !== 'all') {
+                filtered = filtered.filter(b => (b.status || '').toLowerCase() === status.toLowerCase());
+            }
+            if (date) {
+                filtered = filtered.filter(b => b.date === date);
+            }
+            if (search) {
+                const s = search.toLowerCase();
+                filtered = filtered.filter(b =>
+                    (b.name || '').toLowerCase().includes(s) ||
+                    (b.email || '').toLowerCase().includes(s) ||
+                    (b.phone || '').toLowerCase().includes(s) ||
+                    (b.booking_ref || '').toLowerCase().includes(s)
+                );
+            }
+            filtered.sort((a, b) => String(b.created_at || b.date || '').localeCompare(String(a.created_at || a.date || '')));
+            const start = offset ? parseInt(offset, 10) || 0 : 0;
+            const end = limit ? start + (parseInt(limit, 10) || filtered.length) : filtered.length;
+            return res.json({ success: true, appointments: filtered.slice(start, end) });
+        } catch (fsErr) {
+            console.error('Firestore admin list bookings error:', fsErr.message);
+            return res.status(503).json({ error: 'Failed to retrieve appointments from durable database' });
+        }
+    }
+
     let sql = `SELECT * FROM appointments WHERE 1=1`;
     const params = [];
 
@@ -1905,82 +2152,77 @@ app.get('/api/admin/appointments', authenticateAdmin, (req, res) => {
     }
 
     db.all(sql, params, async (err, rows) => {
-        if (!err && rows && rows.length > 0) {
-            return res.json({ success: true, appointments: rows });
-        }
-        // Fallback: Query Cloud Firestore bookings when in serverless / without SQLite
-        try {
-            const allDocs = await firestoreService.listDocuments('bookings');
-            if (allDocs && allDocs.length > 0) {
-                let filtered = allDocs;
-                if (status && status !== 'all') {
-                    filtered = filtered.filter(b => (b.status || '').toLowerCase() === status.toLowerCase());
-                }
-                if (date) {
-                    filtered = filtered.filter(b => b.date === date);
-                }
-                if (search) {
-                    const s = search.toLowerCase();
-                    filtered = filtered.filter(b =>
-                        (b.name || '').toLowerCase().includes(s) ||
-                        (b.email || '').toLowerCase().includes(s) ||
-                        (b.phone || '').toLowerCase().includes(s) ||
-                        (b.booking_ref || '').toLowerCase().includes(s)
-                    );
-                }
-                return res.json({ success: true, appointments: filtered });
-            }
-        } catch (fe) {}
+        if (err) return res.status(500).json({ error: 'Database error' });
         res.json({ success: true, appointments: rows || [] });
     });
 });
 
 // --- Admin: Update Appointment Status & Time/Date ---
-app.patch('/api/admin/appointments/:id', authenticateAdmin, (req, res) => {
+app.patch('/api/admin/appointments/:id', authenticateAdmin, async (req, res) => {
     const { status, date, timeSlot, time_slot, notes } = req.body;
     const id = req.params.id;
     const chosenTime = timeSlot || time_slot;
 
     const fields = [];
     const params = [];
+    const fsUpdate = { updated_at: new Date().toISOString() };
 
     if (status) {
         fields.push('status = ?');
         params.push(status);
+        fsUpdate.status = status;
     }
     if (date) {
         fields.push('date = ?');
         params.push(date);
+        fsUpdate.date = date;
     }
     if (chosenTime) {
         fields.push('time_slot = ?');
         params.push(chosenTime);
+        fsUpdate.time_slot = chosenTime;
     }
     if (notes !== undefined) {
         fields.push('notes = ?');
         params.push(notes);
+        fsUpdate.notes = notes;
     }
 
     if (fields.length === 0) {
         return res.status(400).json({ error: 'No update fields provided' });
     }
 
-    params.push(id);
-    db.run(`UPDATE appointments SET ${fields.join(', ')} WHERE id = ?`, params, function(err) {
+    if (useDurableFirestore()) {
+        try {
+            const found = await firestoreService.findBookingRefAndData(id);
+            if (found) {
+                await found.ref.update(fsUpdate);
+                if (status) {
+                    notificationService.notifyStatusChange({ ...found.data, ...fsUpdate }, status).catch(() => {});
+                }
+                if (!IS_PRODUCTION_ENV && db && typeof db.run === 'function') {
+                    db.run(`UPDATE appointments SET ${fields.join(', ')} WHERE id = ? OR booking_ref = ?`, [...params, id, id], () => {});
+                }
+                return res.json({
+                    success: true,
+                    message: `Appointment #${id} updated successfully`,
+                    updated: { id, status, date, timeSlot: chosenTime, notes }
+                });
+            }
+        } catch (fsErr) {
+            console.error('Firestore admin appointment update error:', fsErr.message);
+            return res.status(503).json({ error: 'Failed to update appointment in durable database' });
+        }
+    }
+
+    params.push(id, id);
+    db.run(`UPDATE appointments SET ${fields.join(', ')} WHERE id = ? OR booking_ref = ?`, params, function(err) {
         if (err) return res.status(500).json({ error: 'Failed to update appointment' });
         if (this.changes === 0) return res.status(404).json({ error: 'Appointment not found' });
 
-        // Query updated record for notifications and Firestore sync
-        db.get(`SELECT * FROM appointments WHERE id = ?`, [id], (fetchErr, appointment) => {
-            if (!fetchErr && appointment) {
-                // Sync status to Cloud Firestore
-                if (status) {
-                    firestoreService.updateDocument('bookings', String(appointment.booking_ref || id), {
-                        status: appointment.status
-                    }).catch(() => {});
-                    // Send status notification (Confirmed, Cancelled/Rejected)
-                    notificationService.notifyStatusChange(appointment, status).catch(() => {});
-                }
+        db.get(`SELECT * FROM appointments WHERE id = ? OR booking_ref = ?`, [id, id], (fetchErr, appointment) => {
+            if (!fetchErr && appointment && status) {
+                notificationService.notifyStatusChange(appointment, status).catch(() => {});
             }
         });
 
@@ -2115,9 +2357,31 @@ app.post('/api/admin/recycle-bin/empty', authenticateAdmin, (req, res) => {
 });
 
 // --- Admin: Delete Appointment (Soft-delete to Recycle Bin for 30 days) ---
-app.delete('/api/admin/appointments/:id', authenticateAdmin, (req, res) => {
+app.delete('/api/admin/appointments/:id', authenticateAdmin, async (req, res) => {
     const id = req.params.id;
-    db.get(`SELECT * FROM appointments WHERE id = ?`, [id], (err, row) => {
+    if (useDurableFirestore()) {
+        try {
+            const found = await firestoreService.findBookingRefAndData(id);
+            if (!found) return res.status(404).json({ error: 'Appointment not found' });
+            const row = found.data;
+            await found.ref.delete();
+            if (!IS_PRODUCTION_ENV && db && typeof db.run === 'function') {
+                const title = `${row.name || 'Appointment'} - ${row.program || 'Counseling'}`;
+                const subtitle = `Ref: ${row.booking_ref || '#' + row.id} | Date: ${row.date || ''} ${row.time_slot || ''} | Phone: ${row.phone || ''}`;
+                moveToRecycleBin('appointment', row.booking_ref || row.id, title, subtitle, row, req.admin?.name, () => {});
+                db.run(`DELETE FROM appointments WHERE id = ? OR booking_ref = ?`, [id, id], () => {});
+            }
+            return res.json({
+                success: true,
+                message: `Appointment #${id} deleted cleanly`
+            });
+        } catch (fsErr) {
+            console.error('Firestore admin delete appointment error:', fsErr.message);
+            return res.status(503).json({ error: 'Failed to delete appointment in durable database' });
+        }
+    }
+
+    db.get(`SELECT * FROM appointments WHERE id = ? OR booking_ref = ?`, [id, id], (err, row) => {
         if (err) return res.status(500).json({ error: 'Database error' });
         if (!row) return res.status(404).json({ error: 'Appointment not found' });
 
@@ -2126,7 +2390,7 @@ app.delete('/api/admin/appointments/:id', authenticateAdmin, (req, res) => {
         moveToRecycleBin('appointment', row.id, title, subtitle, row, req.admin?.name, (errRecycle, recycleId) => {
             if (errRecycle) return res.status(500).json({ error: 'Failed to move to recycle bin' });
 
-            db.run(`DELETE FROM appointments WHERE id = ?`, [id], function(delErr) {
+            db.run(`DELETE FROM appointments WHERE id = ? OR booking_ref = ?`, [id, id], function(delErr) {
                 if (delErr) return res.status(500).json({ error: 'Failed to delete appointment' });
                 res.json({
                     success: true,
@@ -2572,22 +2836,65 @@ app.delete('/api/admin/announcements/:id', authenticateAdmin, (req, res) => {
 });
 
 // ─── ADMIN: MANUAL APPOINTMENT CREATION ───
-app.post('/api/admin/appointments', authenticateAdmin, (req, res) => {
+app.post('/api/admin/appointments', authenticateAdmin, async (req, res) => {
+    if (!ensureBookingPersistenceReady(res)) return;
     const { name, email, phone, program, branch, date, timeSlot, time_slot, mode, notes, status } = req.body;
     if (!name || !phone || !date) {
         return res.status(400).json({ error: 'Name, phone, and date are required' });
     }
     const cleanTime = timeSlot || time_slot || '10:00 AM';
-    const bookingRef = 'CCC-' + Math.floor(100000 + Math.random() * 900000);
+    const bookingRef = generateAppointmentId(date);
+    const chosenStatus = status || 'Confirmed';
+    const cleanEmail = (email || '').trim().toLowerCase();
+
+    if (useDurableFirestore()) {
+        try {
+            const docData = {
+                id: bookingRef,
+                booking_ref: bookingRef,
+                user_id: '0',
+                name: name.trim(),
+                email: cleanEmail,
+                phone: String(phone).trim(),
+                program: program || 'CAD Program',
+                branch: branch || 'Satellite Campus',
+                date: String(date).trim(),
+                time_slot: cleanTime,
+                mode: mode || 'In-Person',
+                notes: notes || '',
+                status: chosenStatus,
+                call_status: 'Not Called',
+                call_notes: '',
+                assigned_caller_id: 0,
+                assigned_caller_name: 'Unassigned',
+                source: 'Admin Scheduled',
+                created_at: new Date().toISOString(),
+                updated_at: new Date().toISOString()
+            };
+            await firestoreService.setDocument('bookings', bookingRef, docData);
+            if (!IS_PRODUCTION_ENV && db && typeof db.run === 'function') {
+                db.run(
+                    `INSERT INTO appointments (booking_ref, user_id, name, email, phone, program, branch, date, time_slot, mode, notes, status, call_status, call_notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Not Called', '')`,
+                    [bookingRef, 0, name.trim(), cleanEmail, String(phone).trim(), program || 'CAD Program', branch || 'Satellite Campus', date, cleanTime, mode || 'In-Person', notes || '', chosenStatus],
+                    () => {}
+                );
+            }
+            return res.json({ success: true, message: 'Appointment created successfully', appointment: docData });
+        } catch (fsErr) {
+            console.error('Firestore admin appointment create error:', fsErr.message);
+            return res.status(503).json({ error: 'Failed to create appointment in durable database' });
+        }
+    }
+
     db.run(
         `INSERT INTO appointments (booking_ref, user_id, name, email, phone, program, branch, date, time_slot, mode, notes, status, call_status, call_notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Not Called', '')`,
-        [bookingRef, 0, name.trim(), email || '', phone.trim(), program || 'CAD Program', branch || 'Satellite Campus', date, cleanTime, mode || 'In-Person', notes || '', status || 'Confirmed'],
+        [bookingRef, 0, name.trim(), cleanEmail, phone.trim(), program || 'CAD Program', branch || 'Satellite Campus', date, cleanTime, mode || 'In-Person', notes || '', chosenStatus],
         function(err) {
             if (err) return res.status(500).json({ error: 'Failed to create appointment' });
             res.json({
                 success: true,
                 message: 'Appointment created successfully',
-                appointment: { id: this.lastID, booking_ref: bookingRef, name, email, phone, program, branch, date, time_slot: cleanTime, mode, notes, status: status || 'Confirmed' }
+                appointment: { id: this.lastID, booking_ref: bookingRef, name, email: cleanEmail, phone, program, branch, date, time_slot: cleanTime, mode, notes, status: chosenStatus }
             });
         }
     );
@@ -3018,22 +3325,23 @@ app.post('/api/caller/activity', authenticateCaller, (req, res) => {
 app.get('/api/caller/stats', authenticateCaller, (req, res) => {
     const stats = {};
     const today = new Date().toISOString().split('T')[0];
-    const isAdm = req.caller.isAdmin;
+    const isAdm = req.caller.isAdmin === true;
     const callerId = req.caller.id;
 
-    const baseWhere = isAdm ? ' WHERE 1=1' : ` WHERE assigned_caller_id = ${callerId}`;
+    const baseWhere = isAdm ? ' WHERE 1=1' : ' WHERE assigned_caller_id = ?';
+    const baseParams = isAdm ? [] : [callerId];
 
-    db.get(`SELECT COUNT(*) as total FROM appointments ${baseWhere}`, (err, r1) => {
+    db.get(`SELECT COUNT(*) as total FROM appointments ${baseWhere}`, baseParams, (err, r1) => {
         stats.total = r1 ? r1.total : 0;
-        db.get(`SELECT COUNT(*) as count FROM appointments ${baseWhere} AND LOWER(COALESCE(call_status, 'not called')) = 'not called'`, (err, r2) => {
+        db.get(`SELECT COUNT(*) as count FROM appointments ${baseWhere} AND LOWER(COALESCE(call_status, 'not called')) = 'not called'`, baseParams, (err, r2) => {
             stats.notCalled = r2 ? r2.count : 0;
-            db.get(`SELECT COUNT(*) as count FROM appointments ${baseWhere} AND LOWER(COALESCE(call_status, '')) = 'connected'`, (err, r3) => {
+            db.get(`SELECT COUNT(*) as count FROM appointments ${baseWhere} AND LOWER(COALESCE(call_status, '')) = 'connected'`, baseParams, (err, r3) => {
                 stats.connected = r3 ? r3.count : 0;
-                db.get(`SELECT COUNT(*) as count FROM appointments ${baseWhere} AND LOWER(COALESCE(call_status, '')) = 'interested'`, (err, r4) => {
+                db.get(`SELECT COUNT(*) as count FROM appointments ${baseWhere} AND LOWER(COALESCE(call_status, '')) = 'interested'`, baseParams, (err, r4) => {
                     stats.interested = r4 ? r4.count : 0;
-                    db.get(`SELECT COUNT(*) as count FROM appointments ${baseWhere} AND LOWER(COALESCE(call_status, '')) = 'callback'`, (err, r5) => {
+                    db.get(`SELECT COUNT(*) as count FROM appointments ${baseWhere} AND LOWER(COALESCE(call_status, '')) = 'callback'`, baseParams, (err, r5) => {
                         stats.callback = r5 ? r5.count : 0;
-                        db.get(`SELECT COUNT(*) as count FROM appointments ${baseWhere} AND date = ?`, [today], (err, r6) => {
+                        db.get(`SELECT COUNT(*) as count FROM appointments ${baseWhere} AND date = ?`, [...baseParams, today], (err, r6) => {
                             stats.todayAppointments = r6 ? r6.count : 0;
                             res.json({ success: true, stats });
                         });
@@ -3400,6 +3708,16 @@ app.get('/api/admin/caller-activities', authenticateAdmin, (req, res) => {
         } catch (fe) {}
         res.json({ success: true, activities: [] });
     });
+});
+
+// Final Express error safeguard: never expose internal errors or stack traces
+app.use((err, req, res, next) => {
+    if (res.headersSent) return next(err);
+    const status = err && err.status >= 400 && err.status < 600 ? err.status : 500;
+    if (req.path === '/api' || req.path.startsWith('/api/')) {
+        return res.status(status).json({ error: status >= 500 ? 'Internal server error' : (err.message || 'Bad request') });
+    }
+    res.status(status).type('text/plain').send(status >= 500 ? 'Internal server error' : 'Bad request');
 });
 
 // 404 Catch-All for undefined routes (JSON for /api/*, 404 page for HTML requests)
