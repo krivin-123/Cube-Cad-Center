@@ -12,6 +12,16 @@ const crypto = require('crypto');
 const https = require('https');
 
 const app = express();
+app.use((req, res, next) => {
+    const headerOidc = req.headers['x-vercel-oidc-token'];
+    const oidcToken = (typeof headerOidc === 'string' && headerOidc.trim())
+        ? headerOidc.trim()
+        : (process.env.VERCEL_OIDC_TOKEN || '');
+    if (oidcToken && typeof firestoreService.runWithOidcToken === 'function') {
+        return firestoreService.runWithOidcToken(oidcToken, () => next());
+    }
+    next();
+});
 const PORT = process.env.PORT || 3000;
 const SECRET_KEY = process.env.SECRET_KEY || process.env.JWT_SECRET;
 if (!SECRET_KEY) {

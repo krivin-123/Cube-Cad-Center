@@ -113,7 +113,10 @@ async function run() {
         FIREBASE_SERVICE_ACCOUNT: '',
         FIREBASE_CLIENT_EMAIL: '',
         FIREBASE_PRIVATE_KEY: '',
-        GOOGLE_APPLICATION_CREDENTIALS: ''
+        GOOGLE_APPLICATION_CREDENTIALS: '',
+        GCP_WIF_PROVIDER: '',
+        GCP_SERVICE_ACCOUNT_EMAIL: '',
+        VERCEL_OIDC_TOKEN: ''
     });
 
     const procA = spawn('node', [path.join(__dirname, 'server.js')], {
