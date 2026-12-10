@@ -402,7 +402,7 @@ async function run() {
         });
         await new Promise(r => setTimeout(r, 50));
         const okCall = capturedCalls.slice(okBefore).find(c => c.payload?.to?.[0] === 'mock@example.com');
-        assert(!!(okCall && okCall.payload.reply_to && okCall.payload.subject.includes('CCC-20261105-MOCK')), 'Mocked Resend payload includes recipient, reply_to, and booking reference');
+        assert(!!(okCall && okCall.payload.reply_to && okCall.payload.subject === 'Booking request received — Cube CAD Center' && okCall.payload.html.includes('CCC-20261105-MOCK') && okCall.payload.text.includes('CCC-20261105-MOCK')), 'Mocked Resend payload includes recipient, reply_to, exact subject, and booking reference');
 
         // --- TEST 6: XSS Escaping & Header Sanitization ---
         console.log('\n--- TEST 6: User Input Escaping & Header Sanitization ---');

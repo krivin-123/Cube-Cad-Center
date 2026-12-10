@@ -176,8 +176,14 @@ app.use((err, req, res, next) => {
     }
     next(err);
 });
-// This API accepts ordinary JSON only; reject compressed bodies before decoding.
-app.use(bodyParser.json({ limit: '100kb', inflate: false }));
+// Resend webhooks require exact raw JSON bytes for Svix HMAC signature verification
+app.use('/api/webhooks/resend', bodyParser.raw({ type: 'application/json', limit: '100kb', inflate: false }));
+// All other JSON endpoints accept ordinary JSON only; reject compressed bodies before decoding.
+const jsonBodyMiddleware = bodyParser.json({ limit: '100kb', inflate: false });
+app.use((req, res, next) => {
+    if (req.path === '/api/webhooks/resend') return next();
+    return jsonBodyMiddleware(req, res, next);
+});
 app.use((err, req, res, next) => {
     if (!err) return next();
     if (err.type === 'entity.too.large' || err.status === 413) {
@@ -212,6 +218,136 @@ function ensureBookingPersistenceReady(res) {
     return true;
 }
 
+// --- Durable Notification Outbox Adapter (Firestore in Production, SQLite in Local Dev) ---
+function dbRunAsync(sql, params = []) {
+    return new Promise((resolve, reject) => {
+        db.run(sql, params, function(err) {
+            if (err) return reject(err);
+            resolve({ lastID: this ? this.lastID : 0, changes: this ? this.changes : 0 });
+        });
+    });
+}
+function dbGetAsync(sql, params = []) {
+    return new Promise((resolve, reject) => {
+        db.get(sql, params, (err, row) => (err ? reject(err) : resolve(row || null)));
+    });
+}
+function dbAllAsync(sql, params = []) {
+    return new Promise((resolve, reject) => {
+        db.all(sql, params, (err, rows) => (err ? reject(err) : resolve(rows || [])));
+    });
+}
+function sqliteRowToJob(row) {
+    if (!row) return null;
+    let payload = {};
+    try { payload = JSON.parse(row.payload_json || '{}'); } catch (_) {}
+    return {
+        ...row,
+        retryable: Boolean(row.retryable),
+        attempts: Number(row.attempts || 0),
+        max_attempts: Number(row.max_attempts || 3),
+        payload
+    };
+}
+
+function getNotificationStore() {
+    if (useDurableFirestore()) {
+        return {
+            getJob: (jobId) => firestoreService.getNotificationJob(jobId),
+            createJobIfAbsent: (job) => firestoreService.createNotificationJobIfAbsent(job),
+            claimJob: (jobId, opts) => firestoreService.claimNotificationJob(jobId, opts),
+            updateJob: (jobId, patch) => firestoreService.updateNotificationJob(jobId, patch),
+            listJobs: (limit) => firestoreService.listNotificationJobs(limit),
+            listDueJobs: (limit) => firestoreService.listDueNotificationJobs(limit),
+            findJobByProviderId: (providerId) => firestoreService.findNotificationJobByProviderId(providerId),
+            recordWebhookEventOnce: (svixId, meta) => firestoreService.recordWebhookEventOnce(svixId, meta)
+        };
+    }
+
+    return {
+        getJob: async (jobId) => sqliteRowToJob(await dbGetAsync(`SELECT * FROM notification_jobs WHERE id = ?`, [String(jobId)])),
+        createJobIfAbsent: async (job) => {
+            if (!job || !job.id) return { created: false, job };
+            const res = await dbRunAsync(
+                `INSERT OR IGNORE INTO notification_jobs
+                (id, booking_ref, event_type, audience, recipient_email, recipient_masked, status, retryable, attempts, max_attempts, provider, provider_message_id, idempotency_key, payload_json, last_event_type, last_error, next_retry_at, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                [
+                    job.id, job.booking_ref, job.event_type, job.audience,
+                    job.recipient_email, job.recipient_masked, job.status,
+                    job.retryable ? 1 : 0, job.attempts || 0, job.max_attempts || 3,
+                    job.provider || 'resend', job.provider_message_id || '', job.idempotency_key || job.id,
+                    JSON.stringify(job.payload || {}), job.last_event_type || 'queued',
+                    job.last_error || '', job.next_retry_at || '', job.created_at || new Date().toISOString(),
+                    job.updated_at || new Date().toISOString()
+                ]
+            );
+            const existing = await dbGetAsync(`SELECT * FROM notification_jobs WHERE id = ?`, [String(job.id)]);
+            return { created: res.changes > 0, job: sqliteRowToJob(existing) || job };
+        },
+        claimJob: async (jobId, opts = {}) => {
+            const row = await dbGetAsync(`SELECT * FROM notification_jobs WHERE id = ?`, [String(jobId)]);
+            if (!row) return { claimed: false, reason: 'not_found' };
+            const job = sqliteRowToJob(row);
+            if (job.status === 'delivered' || (job.status === 'provider_accepted' && !opts.allowResendAccepted)) {
+                return { claimed: false, reason: 'already_sent', job };
+            }
+            const nowMs = Date.now();
+            if (!opts.force && job.attempts >= job.max_attempts) {
+                return { claimed: false, reason: 'max_attempts_reached', job };
+            }
+            const nowIso = new Date(nowMs).toISOString();
+            const leaseUntil = new Date(nowMs + 30000).toISOString();
+            const nextAttempts = job.attempts + 1;
+            const nextMax = opts.force && nextAttempts > job.max_attempts ? nextAttempts : job.max_attempts;
+            const res = await dbRunAsync(
+                `UPDATE notification_jobs
+                 SET status = 'in_progress', attempts = ?, max_attempts = ?, lease_until = ?, last_attempt_at = ?, updated_at = ?
+                 WHERE id = ? AND status NOT IN ('delivered', 'provider_accepted') AND (status != 'in_progress' OR lease_until <= ?)`,
+                [nextAttempts, nextMax, leaseUntil, nowIso, nowIso, String(jobId), nowIso]
+            );
+            if (res.changes === 0) return { claimed: false, reason: 'in_progress', job };
+            return { claimed: true, job: { ...job, status: 'in_progress', attempts: nextAttempts, max_attempts: nextMax } };
+        },
+        updateJob: async (jobId, patch = {}) => {
+            const sets = ['lease_until = ?', 'updated_at = ?'];
+            const params = ['', new Date().toISOString()];
+            for (const [k, v] of Object.entries(patch)) {
+                if (['status', 'provider_message_id', 'last_event_type', 'last_error', 'accepted_at', 'delivered_at', 'next_retry_at'].includes(k)) {
+                    sets.push(`${k} = ?`);
+                    params.push(v === null || v === undefined ? '' : String(v));
+                } else if (k === 'retryable') {
+                    sets.push(`retryable = ?`);
+                    params.push(v ? 1 : 0);
+                }
+            }
+            params.push(String(jobId));
+            await dbRunAsync(`UPDATE notification_jobs SET ${sets.join(', ')} WHERE id = ?`, params);
+            return sqliteRowToJob(await dbGetAsync(`SELECT * FROM notification_jobs WHERE id = ?`, [String(jobId)]));
+        },
+        listJobs: async (limit = 60) => {
+            const rows = await dbAllAsync(`SELECT * FROM notification_jobs ORDER BY updated_at DESC, created_at DESC LIMIT ?`, [Number(limit) || 60]);
+            return rows.map(sqliteRowToJob);
+        },
+        listDueJobs: async (limit = 10) => {
+            const nowIso = new Date().toISOString();
+            const rows = await dbAllAsync(
+                `SELECT * FROM notification_jobs WHERE retryable = 1 AND status IN ('pending', 'failed') AND attempts < max_attempts AND (next_retry_at = '' OR next_retry_at <= ?) ORDER BY created_at ASC LIMIT ?`,
+                [nowIso, Number(limit) || 10]
+            );
+            return rows.map(sqliteRowToJob);
+        },
+        findJobByProviderId: async (providerId) => sqliteRowToJob(await dbGetAsync(`SELECT * FROM notification_jobs WHERE provider_message_id = ? LIMIT 1`, [String(providerId)])),
+        recordWebhookEventOnce: async (svixId, meta = {}) => {
+            const res = await dbRunAsync(
+                `INSERT OR IGNORE INTO webhook_events (svix_id, event_type, email_id, received_at) VALUES (?, ?, ?, ?)`,
+                [String(svixId), String(meta.event_type || ''), String(meta.email_id || ''), new Date().toISOString()]
+            );
+            return { duplicate: res.changes === 0 };
+        }
+    };
+}
+
 // --- Health Check Endpoint (Vercel & Production Monitoring) ---
 app.get('/api/health', (req, res) => {
     res.json({
@@ -228,6 +364,17 @@ app.get('/api/health', (req, res) => {
             mode: firestoreService.mode,
             projectId: firestoreService.projectId
         },
+        email: (() => {
+            const ec = notificationService.getConfigStatus();
+            return {
+                enabled: ec.enabled,
+                provider: ec.provider,
+                readyToSend: ec.readyToSend,
+                isVercelPreview: ec.isVercelPreview,
+                isRestrictedTestSender: ec.isRestrictedTestSender,
+                webhookSecretConfigured: ec.webhookSecretConfigured
+            };
+        })(),
         durableBookingReady: !IS_PRODUCTION_ENV || firestoreService.isDurable,
         sqliteActive: !!(db && typeof db.run === 'function')
     });
@@ -390,6 +537,40 @@ db.serialize(() => {
                 target_name TEXT,
                 details TEXT,
                 created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+            )`);
+
+            // Durable transactional notification outbox & webhook idempotency log
+            db.run(`CREATE TABLE IF NOT EXISTS notification_jobs (
+                id TEXT PRIMARY KEY,
+                booking_ref TEXT NOT NULL,
+                event_type TEXT NOT NULL,
+                audience TEXT DEFAULT 'customer',
+                recipient_email TEXT DEFAULT '',
+                recipient_masked TEXT DEFAULT '',
+                status TEXT DEFAULT 'pending',
+                retryable INTEGER DEFAULT 1,
+                attempts INTEGER DEFAULT 0,
+                max_attempts INTEGER DEFAULT 3,
+                provider TEXT DEFAULT 'resend',
+                provider_message_id TEXT DEFAULT '',
+                idempotency_key TEXT DEFAULT '',
+                payload_json TEXT DEFAULT '{}',
+                last_event_type TEXT DEFAULT 'queued',
+                last_error TEXT DEFAULT '',
+                lease_until TEXT DEFAULT '',
+                last_attempt_at TEXT DEFAULT '',
+                accepted_at TEXT DEFAULT '',
+                delivered_at TEXT DEFAULT '',
+                next_retry_at TEXT DEFAULT '',
+                created_at TEXT DEFAULT '',
+                updated_at TEXT DEFAULT ''
+            )`);
+
+            db.run(`CREATE TABLE IF NOT EXISTS webhook_events (
+                svix_id TEXT PRIMARY KEY,
+                event_type TEXT DEFAULT '',
+                email_id TEXT DEFAULT '',
+                received_at TEXT DEFAULT ''
             )`);
 
             // Recycle Bin table (30-day retention for soft-deleted items)
@@ -1567,7 +1748,8 @@ app.post('/api/appointments', requireUserAuth, async (req, res) => {
                 notes: cleanNotes,
                 consentTimestamp,
                 bookingRefGenerator: generateAppointmentId,
-                idempotencyKey
+                idempotencyKey,
+                buildNotificationJobs: (appt) => notificationService.buildInitialBookingJobs(appt)
             });
 
             // Mirror to local SQLite only in local dev (non-production)
@@ -1582,9 +1764,12 @@ app.post('/api/appointments', requireUserAuth, async (req, res) => {
             }
 
             if (!txResult.idempotentReplay) {
-                notificationService.notifyAppointmentCreated(txResult.appointment).catch(err => {
-                    console.warn('Notification dispatch error:', err.message);
-                });
+                try {
+                    await notificationService.dispatchJobs(txResult.createdJobs || [], getNotificationStore());
+                } catch (notifErr) {
+                    console.warn('Notification dispatch error:', notifErr.message);
+                }
+                notificationService.dispatchSmsForEvent('customer_request_received', txResult.appointment);
             }
 
             return res.json({
@@ -1683,7 +1868,7 @@ app.post('/api/appointments', requireUserAuth, async (req, res) => {
                                         `INSERT INTO appointments (booking_ref, user_id, name, email, phone, program, branch, date, time_slot, mode, notes, status, idempotency_key)
                                          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
                                         [bookingRef, verifiedUserId, cleanName, cleanEmail || verifiedAccountEmail, normalizedPhone.digits, serviceChoice, branchChoice, cleanDate, cleanTimeSlot, cleanMode, cleanNotes, 'Pending', idempotencyKey],
-                                        function(insertErr) {
+                                        async function(insertErr) {
                                             if (insertErr) return reject(new Error('Failed to record appointment in database: ' + insertErr.message));
 
                                             const newCount = currentBookings + 1;
@@ -1706,9 +1891,17 @@ app.post('/api/appointments', requireUserAuth, async (req, res) => {
                                                 consentTimestamp
                                             };
 
-                                            notificationService.notifyAppointmentCreated(newAppointment).catch(err => {
-                                                console.warn('Notification dispatch error:', err.message);
-                                            });
+                                            try {
+                                                const store = getNotificationStore();
+                                                const initialJobs = notificationService.buildInitialBookingJobs(newAppointment);
+                                                for (const j of initialJobs) {
+                                                    await store.createJobIfAbsent(j);
+                                                }
+                                                await notificationService.dispatchJobs(initialJobs, store);
+                                            } catch (notifErr) {
+                                                console.warn('Notification dispatch error:', notifErr.message);
+                                            }
+                                            notificationService.dispatchSmsForEvent('customer_request_received', newAppointment);
 
                                             res.json({
                                                 success: true,
@@ -2169,18 +2362,34 @@ app.get('/api/admin/appointments', authenticateAdmin, async (req, res) => {
 
 // --- Admin: Update Appointment Status & Time/Date ---
 app.patch('/api/admin/appointments/:id', authenticateAdmin, async (req, res) => {
+    if (!ensureBookingPersistenceReady(res)) return;
     const { status, date, timeSlot, time_slot, notes } = req.body;
     const id = req.params.id;
     const chosenTime = timeSlot || time_slot;
 
+    let normalizedStatus = status ? String(status).trim() : undefined;
+    if (normalizedStatus) {
+        const statusMap = {
+            pending: 'Pending',
+            confirmed: 'Confirmed',
+            cancelled: 'Cancelled',
+            completed: 'Completed'
+        };
+        const mapped = statusMap[normalizedStatus.toLowerCase()];
+        if (!mapped) {
+            return res.status(400).json({ error: 'Invalid status. Allowed values: Pending, Confirmed, Cancelled, Completed.' });
+        }
+        normalizedStatus = mapped;
+    }
+
     const fields = [];
     const params = [];
-    const fsUpdate = { updated_at: new Date().toISOString() };
+    const fsUpdate = {};
 
-    if (status) {
+    if (normalizedStatus) {
         fields.push('status = ?');
-        params.push(status);
-        fsUpdate.status = status;
+        params.push(normalizedStatus);
+        fsUpdate.status = normalizedStatus;
     }
     if (date) {
         fields.push('date = ?');
@@ -2202,46 +2411,279 @@ app.patch('/api/admin/appointments/:id', authenticateAdmin, async (req, res) => 
         return res.status(400).json({ error: 'No update fields provided' });
     }
 
+    const store = getNotificationStore();
+
     if (useDurableFirestore()) {
         try {
-            const found = await firestoreService.findBookingRefAndData(id);
-            if (found) {
-                await found.ref.update(fsUpdate);
-                if (status) {
-                    notificationService.notifyStatusChange({ ...found.data, ...fsUpdate }, status).catch(() => {});
-                }
-                if (!IS_PRODUCTION_ENV && db && typeof db.run === 'function') {
-                    db.run(`UPDATE appointments SET ${fields.join(', ')} WHERE id = ? OR booking_ref = ?`, [...params, id, id], () => {});
-                }
-                return res.json({
-                    success: true,
-                    message: `Appointment #${id} updated successfully`,
-                    updated: { id, status, date, timeSlot: chosenTime, notes }
-                });
+            const txRes = await firestoreService.updateBookingAdminTransactional(
+                id,
+                fsUpdate,
+                (savedBooking) => notificationService.buildConfirmationJobs(savedBooking)
+            );
+            if (txRes.notFound) {
+                return res.status(404).json({ error: 'Appointment not found' });
             }
+
+            if (txRes.createdJobs && txRes.createdJobs.length > 0) {
+                try {
+                    await notificationService.dispatchJobs(txRes.createdJobs, store);
+                } catch (notifErr) {
+                    console.warn('Confirmation email dispatch error:', notifErr.message);
+                }
+                notificationService.dispatchSmsForEvent('customer_booking_confirmed', txRes.booking);
+            } else if (txRes.transitionedToCancelled) {
+                notificationService.dispatchSmsForEvent('customer_booking_cancelled', txRes.booking);
+            }
+
+            if (!IS_PRODUCTION_ENV && db && typeof db.run === 'function') {
+                db.run(`UPDATE appointments SET ${fields.join(', ')} WHERE id = ? OR booking_ref = ?`, [...params, id, id], () => {});
+            }
+
+            return res.json({
+                success: true,
+                transitionedToConfirmed: Boolean(txRes.transitionedToConfirmed),
+                notificationQueued: (txRes.createdJobs || []).length > 0,
+                message: `Appointment #${id} updated successfully`,
+                updated: {
+                    id,
+                    status: txRes.booking.status,
+                    date: txRes.booking.date,
+                    timeSlot: txRes.booking.time_slot,
+                    notes: txRes.booking.notes
+                }
+            });
         } catch (fsErr) {
             console.error('Firestore admin appointment update error:', fsErr.message);
             return res.status(503).json({ error: 'Failed to update appointment in durable database' });
         }
     }
 
-    params.push(id, id);
-    db.run(`UPDATE appointments SET ${fields.join(', ')} WHERE id = ? OR booking_ref = ?`, params, function(err) {
-        if (err) return res.status(500).json({ error: 'Failed to update appointment' });
-        if (this.changes === 0) return res.status(404).json({ error: 'Appointment not found' });
+    try {
+        const existing = await dbGetAsync(`SELECT * FROM appointments WHERE id = ? OR booking_ref = ?`, [id, id]);
+        if (!existing) return res.status(404).json({ error: 'Appointment not found' });
 
-        db.get(`SELECT * FROM appointments WHERE id = ? OR booking_ref = ?`, [id, id], (fetchErr, appointment) => {
-            if (!fetchErr && appointment && status) {
-                notificationService.notifyStatusChange(appointment, status).catch(() => {});
+        const prevLower = String(existing.status || 'Pending').trim().toLowerCase();
+        const nextStatus = normalizedStatus || existing.status || 'Pending';
+        const nextLower = String(nextStatus).trim().toLowerCase();
+
+        await dbRunAsync(`UPDATE appointments SET ${fields.join(', ')}, updated_at = ? WHERE id = ? OR booking_ref = ?`, [...params, new Date().toISOString(), id, id]);
+        const savedRow = await dbGetAsync(`SELECT * FROM appointments WHERE id = ? OR booking_ref = ?`, [id, id]);
+
+        const transitionedToConfirmed = prevLower === 'pending' && nextLower === 'confirmed';
+        let notificationQueued = false;
+
+        if (transitionedToConfirmed && savedRow) {
+            const confJobs = notificationService.buildConfirmationJobs(savedRow);
+            const dispatchList = [];
+            for (const j of confJobs) {
+                const ins = await store.createJobIfAbsent(j);
+                if (ins.created) dispatchList.push(ins.job);
+            }
+            if (dispatchList.length > 0) {
+                notificationQueued = true;
+                try {
+                    await notificationService.dispatchJobs(dispatchList, store);
+                } catch (notifErr) {
+                    console.warn('Confirmation email dispatch error:', notifErr.message);
+                }
+                notificationService.dispatchSmsForEvent('customer_booking_confirmed', savedRow);
+            }
+        } else if (prevLower !== 'cancelled' && nextLower === 'cancelled' && savedRow) {
+            notificationService.dispatchSmsForEvent('customer_booking_cancelled', savedRow);
+        }
+
+        return res.json({
+            success: true,
+            transitionedToConfirmed,
+            notificationQueued,
+            message: `Appointment #${id} updated successfully`,
+            updated: {
+                id,
+                status: savedRow ? savedRow.status : nextStatus,
+                date: savedRow ? savedRow.date : date,
+                timeSlot: savedRow ? savedRow.time_slot : chosenTime,
+                notes: savedRow ? savedRow.notes : notes
             }
         });
+    } catch (err) {
+        console.error('SQLite admin appointment update error:', err.message);
+        return res.status(500).json({ error: 'Failed to update appointment' });
+    }
+});
 
-        res.json({
-            success: true,
-            message: `Appointment #${id} updated successfully`,
-            updated: { id, status, date, timeSlot: chosenTime, notes }
+// --- Resend Delivery Webhook (Svix Signed, Raw Body, Idempotent) ---
+app.post('/api/webhooks/resend', async (req, res) => {
+    const verification = notificationService.verifyResendWebhookSignature(req.body, req.headers, process.env.RESEND_WEBHOOK_SECRET);
+    if (!verification.valid) {
+        return res.status(verification.status || 400).json({ error: verification.error });
+    }
+
+    const store = getNotificationStore();
+    const event = verification.payload || {};
+    const eventType = String(event.type || '').trim();
+    const data = event.data || {};
+    const emailId = String(data.email_id || data.id || '').trim();
+
+    const dedupe = await store.recordWebhookEventOnce(verification.svixId, { event_type: eventType, email_id: emailId });
+    if (dedupe.duplicate) {
+        return res.json({ received: true, duplicate: true });
+    }
+
+    let job = emailId ? await store.findJobByProviderId(emailId) : null;
+    if (!job && data.tags && data.tags.booking_ref && data.tags.event_type) {
+        job = await store.getJob(`${data.tags.booking_ref}__${data.tags.event_type}`);
+    }
+
+    if (!job) {
+        return res.json({ received: true, matched: false });
+    }
+
+    const nowIso = new Date().toISOString();
+    const curStatus = String(job.status || '');
+    if (eventType === 'email.delivered') {
+        await store.updateJob(job.id, {
+            status: 'delivered',
+            retryable: false,
+            last_event_type: eventType,
+            last_error: '',
+            delivered_at: nowIso
         });
-    });
+    } else if (eventType === 'email.sent') {
+        if (curStatus !== 'delivered') {
+            await store.updateJob(job.id, {
+                status: 'provider_accepted',
+                last_event_type: eventType
+            });
+        }
+    } else if (eventType === 'email.delivery_delayed') {
+        if (curStatus !== 'delivered') {
+            await store.updateJob(job.id, {
+                last_event_type: eventType,
+                last_error: 'Delivery delayed by recipient mail server.'
+            });
+        }
+    } else if (['email.bounced', 'email.failed', 'email.complained', 'email.suppressed'].includes(eventType)) {
+        const failReason = String(data.bounce?.message || data.failed?.reason || eventType).slice(0, 220);
+        await store.updateJob(job.id, {
+            status: 'failed',
+            retryable: false,
+            last_event_type: eventType,
+            last_error: failReason
+        });
+    }
+
+    return res.json({ received: true, matched: true, jobId: job.id, eventType });
+});
+
+// --- Admin: Email Notification Configuration Status & Delivery Queue ---
+app.get('/api/admin/notifications', authenticateAdmin, async (req, res) => {
+    if (!ensureBookingPersistenceReady(res)) return;
+    try {
+        const store = getNotificationStore();
+        const jobs = await store.listJobs(60);
+        const sanitizedJobs = jobs.map(j => ({
+            id: j.id,
+            booking_ref: j.booking_ref,
+            event_type: j.event_type,
+            audience: j.audience,
+            recipient_masked: j.recipient_masked || notificationService.maskEmail(j.recipient_email),
+            status: j.status,
+            retryable: Boolean(j.retryable),
+            attempts: Number(j.attempts || 0),
+            max_attempts: Number(j.max_attempts || 3),
+            provider: j.provider || 'resend',
+            provider_message_id: j.provider_message_id || '',
+            last_event_type: j.last_event_type || '',
+            last_error: j.last_error || '',
+            accepted_at: j.accepted_at || '',
+            delivered_at: j.delivered_at || '',
+            next_retry_at: j.next_retry_at || '',
+            created_at: j.created_at || '',
+            updated_at: j.updated_at || ''
+        }));
+
+        const summary = {
+            total: sanitizedJobs.length,
+            pending: sanitizedJobs.filter(j => j.status === 'pending' || j.status === 'in_progress').length,
+            provider_accepted: sanitizedJobs.filter(j => j.status === 'provider_accepted').length,
+            delivered: sanitizedJobs.filter(j => j.status === 'delivered').length,
+            failed: sanitizedJobs.filter(j => j.status === 'failed').length,
+            skipped: sanitizedJobs.filter(j => String(j.status || '').startsWith('skipped')).length
+        };
+
+        return res.json({
+            success: true,
+            config: notificationService.getConfigStatus(),
+            hostingRetryNote: 'Vercel Hobby crons run daily; automatic retries between daily runs use this durable queue + manual Retry buttons.',
+            summary,
+            jobs: sanitizedJobs
+        });
+    } catch (err) {
+        console.error('Admin notifications list error:', err.message);
+        return res.status(500).json({ error: 'Failed to retrieve notification queue' });
+    }
+});
+
+// --- Admin: Retry Single Failed/Pending Notification Job ---
+app.post('/api/admin/notifications/:jobId/retry', authenticateAdmin, async (req, res) => {
+    if (!ensureBookingPersistenceReady(res)) return;
+    const jobId = String(req.params.jobId || '').trim();
+    if (!jobId) return res.status(400).json({ error: 'Notification job ID required' });
+
+    try {
+        const store = getNotificationStore();
+        const existing = await store.getJob(jobId);
+        if (!existing) return res.status(404).json({ error: 'Notification job not found' });
+        if (existing.status === 'delivered' || existing.status === 'provider_accepted') {
+            return res.status(409).json({ error: `Notification job is already ${existing.status} and will not be duplicated.` });
+        }
+        const results = await notificationService.dispatchJobs([existing], store, { force: true, skipImmediateRetry: true });
+        const updated = await store.getJob(jobId);
+        return res.json({ success: true, result: results[0] || {}, job: updated ? { ...updated, recipient_email: undefined, payload: undefined, payload_json: undefined } : null });
+    } catch (err) {
+        console.error('Admin notification retry error:', err.message);
+        return res.status(500).json({ error: 'Failed to retry notification job' });
+    }
+});
+
+// --- Admin: Retry All Due Retryable Jobs ---
+app.post('/api/admin/notifications/retry-due', authenticateAdmin, async (req, res) => {
+    if (!ensureBookingPersistenceReady(res)) return;
+    try {
+        const store = getNotificationStore();
+        const dueJobs = await store.listDueJobs(10);
+        const results = await notificationService.dispatchJobs(dueJobs, store, { skipImmediateRetry: true });
+        return res.json({ success: true, processed: dueJobs.length, results });
+    } catch (err) {
+        console.error('Admin retry-due error:', err.message);
+        return res.status(500).json({ error: 'Failed to process due notification jobs' });
+    }
+});
+
+// --- Vercel Hobby Daily Cron / Protected Worker Endpoint for Due Notification Retries ---
+app.all('/api/cron/notifications', async (req, res) => {
+    const authHeader = String(req.headers.authorization || '').trim();
+    const cronSecret = String(process.env.CRON_SECRET || '').trim();
+    const isCronAuthorized = Boolean(cronSecret && authHeader === `Bearer ${cronSecret}`);
+    if (!isCronAuthorized) {
+        return authenticateAdmin(req, res, async () => {
+            if (!ensureBookingPersistenceReady(res)) return;
+            const store = getNotificationStore();
+            const dueJobs = await store.listDueJobs(10);
+            const results = await notificationService.dispatchJobs(dueJobs, store, { skipImmediateRetry: true });
+            return res.json({ success: true, processed: dueJobs.length, results });
+        });
+    }
+    if (!ensureBookingPersistenceReady(res)) return;
+    try {
+        const store = getNotificationStore();
+        const dueJobs = await store.listDueJobs(10);
+        const results = await notificationService.dispatchJobs(dueJobs, store, { skipImmediateRetry: true });
+        return res.json({ success: true, processed: dueJobs.length, results });
+    } catch (err) {
+        console.error('Cron notifications error:', err.message);
+        return res.status(500).json({ error: 'Failed to process due notification jobs' });
+    }
 });
 
 // ─── RECYCLE BIN API (30-DAY RETENTION & 1-CLICK RECOVERY) ───

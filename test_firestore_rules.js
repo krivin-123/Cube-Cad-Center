@@ -208,6 +208,9 @@ async function run() {
         }), false);
         await check('Caller blocked from reading /caller_activities', () => getDoc(doc(caller1Db, 'caller_activities', 'ACT-1')), false);
         await check('User/Caller blocked from /slot_locks', () => getDoc(doc(userADb, 'slot_locks', '2026-12-10__10-00-am')), false);
+        await check('User/Admin blocked from reading /notification_jobs via client SDK', () => getDoc(doc(adminDb, 'notification_jobs', 'CCC-OWNED-A__customer_request_received')), false);
+        await check('User blocked from writing /notification_jobs via client SDK', () => setDoc(doc(userADb, 'notification_jobs', 'forged-job'), { status: 'delivered' }), false);
+        await check('User/Admin blocked from /webhook_events via client SDK', () => getDoc(doc(adminDb, 'webhook_events', 'msg_test_1')), false);
         await check('Admin CAN read & create bookings/activities cleanly', () => getDoc(doc(adminDb, 'bookings', 'CCC-OWNED-A')), true);
         await check('Admin CAN read caller_activities cleanly', () => getDoc(doc(adminDb, 'caller_activities', 'ACT-1')), true);
     } finally {

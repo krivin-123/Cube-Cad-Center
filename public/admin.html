@@ -1668,6 +1668,11 @@
                 </div>
 
                 <div class="nav-section">System & Site</div>
+                <div class="nav-item" data-page="email_alerts" onclick="switchPage('email_alerts')">
+                    <span class="material-symbols-outlined">mail</span>
+                    Email Alerts & Queue
+                    <span class="badge" id="email-failed-badge" style="display:none;background:var(--danger);color:#fff;">0</span>
+                </div>
                 <div class="nav-item" data-page="recycle_bin" onclick="switchPage('recycle_bin')">
                     <span class="material-symbols-outlined">delete_sweep</span>
                     Recycle Bin
@@ -2839,6 +2844,87 @@
                     </div>
                 </div>
 
+                <!-- ════════ EMAIL ALERTS & DELIVERY QUEUE PAGE ════════ -->
+                <div id="page-email_alerts" class="page">
+                    <div id="email-config-banner" class="panel" style="margin-bottom:16px;padding:16px 20px;">
+                        <div style="font-size:13px;color:var(--text-muted);">Loading Resend email configuration status…</div>
+                    </div>
+
+                    <div class="stats-grid" style="margin-bottom:16px;">
+                        <div class="stat-card">
+                            <div class="stat-icon orange"><span class="material-symbols-outlined">schedule_send</span></div>
+                            <div>
+                                <div class="stat-value" id="email-stat-pending">0</div>
+                                <div class="stat-label">Pending Queue</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon violet"><span class="material-symbols-outlined">mark_email_read</span></div>
+                            <div>
+                                <div class="stat-value" id="email-stat-accepted">0</div>
+                                <div class="stat-label">Accepted by Resend</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon green"><span class="material-symbols-outlined">verified</span></div>
+                            <div>
+                                <div class="stat-value" id="email-stat-delivered">0</div>
+                                <div class="stat-label">Delivered (Webhook)</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon red"><span class="material-symbols-outlined">error_outline</span></div>
+                            <div>
+                                <div class="stat-value" id="email-stat-failed">0</div>
+                                <div class="stat-label">Failed / Skipped</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <div class="panel-title">
+                                    <span class="material-symbols-outlined">mail</span>
+                                    Transactional Email Outbox & Delivery States
+                                </div>
+                                <p style="font-size:12px;color:var(--text-muted);margin-top:4px;">
+                                    Tracks Pending, Provider Accepted, Delivered (via signed webhook), and Failed/Skipped states durably. API acceptance is tracked separately from confirmed inbox delivery.
+                                </p>
+                            </div>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                <button class="btn btn-primary btn-sm" id="email-retry-due-btn" onclick="retryAllDueEmailJobs()">
+                                    <span class="material-symbols-outlined" style="font-size:16px">replay</span>
+                                    Retry Due Jobs
+                                </button>
+                                <button class="btn btn-ghost btn-sm" onclick="loadEmailAlertsAdmin()">
+                                    <span class="material-symbols-outlined" style="font-size:16px">refresh</span>
+                                    Refresh
+                                </button>
+                            </div>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Booking Ref</th>
+                                        <th>Email Event</th>
+                                        <th>Recipient</th>
+                                        <th>State</th>
+                                        <th>Attempts</th>
+                                        <th>Provider ID / Last Note</th>
+                                        <th>Updated</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="email-jobs-body">
+                                    <tr><td colspan="8" class="empty-state"><div class="loading-spinner"></div></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- ════════ RECYCLE BIN PAGE (30-DAY RETENTION & 1-CLICK RECOVERY) ════════ -->
                 <div id="page-recycle_bin" class="page">
                     <!-- Info Banner -->
@@ -3838,8 +3924,19 @@
                 document.getElementById('admin-avatar').textContent = initials;
             }
 
+            const urlParams = new URLSearchParams(window.location.search || '');
+            const bookingParam = (urlParams.get('booking') || '').trim();
+            if (bookingParam) {
+                const searchInput = document.getElementById('filter-search');
+                if (searchInput) searchInput.value = bookingParam;
+            }
+
             if (window.location.hash === '#certificates') {
                 switchPage('certificates');
+            } else if (window.location.hash === '#appointments' || bookingParam) {
+                switchPage('appointments');
+            } else if (window.location.hash === '#email_alerts') {
+                switchPage('email_alerts');
             } else {
                 loadDashboard();
             }
@@ -3883,6 +3980,7 @@
                 callers: 'Manage Telecaller Accounts',
                 caller: 'Telecaller Desk & Call Numbers',
                 caller_audit: 'Telecaller Activity Audit Log',
+                email_alerts: 'Transactional Email Alerts & Queue',
                 recycle_bin: 'Recycle Bin & 30-Day Recovery'
             };
             document.getElementById('page-title').textContent = titles[page] || 'Dashboard';
@@ -3899,6 +3997,7 @@
             else if (page === 'callers') loadCallersAdmin();
             else if (page === 'caller') loadCallerDeskAdmin();
             else if (page === 'caller_audit') loadCallerAuditAdmin();
+            else if (page === 'email_alerts') loadEmailAlertsAdmin();
             else if (page === 'recycle_bin') loadRecycleBin();
             else if (page === 'dashboard') loadDashboard();
 
@@ -4129,8 +4228,18 @@
             }
 
             let list = [];
-            // 1. Get from Firebase Firestore if authenticated
-            if (window.FirebaseDB && window.FirebaseDB.isReady && window.FirebaseDB.auth && window.FirebaseDB.auth.currentUser) {
+            // Fetch authoritative records from secured Admin Backend API first
+            try {
+                const res = await fetch(API_URL + '/admin/appointments?limit=1000', { headers: headers() });
+                const data = await res.json();
+                if (data.success && Array.isArray(data.appointments)) {
+                    list = data.appointments;
+                }
+            } catch(e) {
+                console.warn('Backend appointments fetch note:', e);
+            }
+
+            if (!list.length && window.FirebaseDB && window.FirebaseDB.isReady && window.FirebaseDB.auth && window.FirebaseDB.auth.currentUser) {
                 try {
                     const fbList = await window.FirebaseDB.getBookings();
                     if (fbList && fbList.length) list = fbList;
@@ -4138,20 +4247,6 @@
                     console.warn('Firebase getBookings note:', e);
                 }
             }
-
-            // 2. Fetch from backend API if available and merge
-            try {
-                const res = await fetch(API_URL + '/admin/appointments?limit=1000', { headers: headers() });
-                const data = await res.json();
-                if (data.success && data.appointments) {
-                    const seen = new Set(list.map(a => a.booking_ref || a.id));
-                    data.appointments.forEach(a => {
-                        if (!seen.has(a.booking_ref) && !seen.has(a.id)) {
-                            list.push(a);
-                        }
-                    });
-                }
-            } catch(e) {}
 
             cachedAllAppointments = list;
             return list;
@@ -4358,10 +4453,10 @@
                     <td>
                         <div class="actions-cell">
                             ${(a.status || '').toLowerCase() === 'pending' ? `
-                                <button class="action-btn success" title="Confirm Appointment" onclick="updateApptStatus('${a.id}', 'Confirmed')">
+                                <button class="action-btn success" title="Confirm Appointment" onclick="updateApptStatus('${a.id}', 'Confirmed', this)">
                                     <span class="material-symbols-outlined" style="color:var(--success)">check</span>
                                 </button>
-                                <button class="action-btn danger" title="Cancel Request" onclick="updateApptStatus('${a.id}', 'Cancelled')">
+                                <button class="action-btn danger" title="Cancel Request" onclick="updateApptStatus('${a.id}', 'Cancelled', this)">
                                     <span class="material-symbols-outlined" style="color:var(--danger)">close</span>
                                 </button>
                             ` : ''}
@@ -4550,34 +4645,36 @@
             `).join('');
         }
 
-        async function updateApptStatus(id, status) {
-            let updated = false;
-            // 1. Update in Firebase
-            if (window.FirebaseDB) {
-                try {
-                    await window.FirebaseDB.updateBookingStatus(id, status);
-                    updated = true;
-                } catch(e) {
-                    console.warn('Firebase status update note:', e);
-                }
-            }
+        const pendingStatusUpdates = new Set();
+        async function updateApptStatus(id, status, triggerBtn) {
+            const opKey = `${id}:${status}`;
+            if (pendingStatusUpdates.has(opKey)) return;
+            pendingStatusUpdates.add(opKey);
+            if (triggerBtn) triggerBtn.disabled = true;
 
-            // 2. Also send to API if reachable
             try {
-                const res = await fetch(API_URL + '/admin/appointments/' + id, {
-                    method: 'PATCH', headers: headers(), body: JSON.stringify({ status })
+                const res = await fetch(API_URL + '/admin/appointments/' + encodeURIComponent(id), {
+                    method: 'PATCH',
+                    headers: headers(),
+                    body: JSON.stringify({ status })
                 });
                 const data = await res.json();
-                if (data.success) updated = true;
-            } catch {}
-
-            if (updated) {
-                showToast(`Appointment status updated to ${status}`, 'success');
-                cachedAllAppointments = [];
-                loadAppointments(true);
-                loadDashboard(true);
-            } else {
-                showToast('Update failed', 'error');
+                if (res.ok && data.success) {
+                    const note = data.transitionedToConfirmed
+                        ? (data.notificationQueued ? 'Appointment confirmed and confirmation email processed.' : 'Appointment confirmed.')
+                        : `Appointment status updated to ${status}`;
+                    showToast(note, 'success');
+                    cachedAllAppointments = [];
+                    loadAppointments(true);
+                    loadDashboard(true);
+                } else {
+                    showToast(data.error || 'Update failed', 'error');
+                }
+            } catch (e) {
+                showToast('Network error while updating appointment status', 'error');
+            } finally {
+                pendingStatusUpdates.delete(opKey);
+                if (triggerBtn) triggerBtn.disabled = false;
             }
         }
 
@@ -5023,26 +5120,14 @@
             btn.innerHTML = '<span class="loading-spinner"></span> Saving…';
 
             let updated = false;
-
-            // 1. Update in Firebase Firestore
-            if (window.FirebaseDB) {
-                try {
-                    await window.FirebaseDB.rescheduleBooking(id, date, timeSlot, status);
-                    updated = true;
-                } catch(e) {
-                    console.warn('Firebase reschedule note:', e);
-                }
-            }
-
-            // 2. Also send to API if online
             try {
-                const res = await fetch(API_URL + '/admin/appointments/' + id, {
+                const res = await fetch(API_URL + '/admin/appointments/' + encodeURIComponent(id), {
                     method: 'PATCH',
                     headers: headers(),
                     body: JSON.stringify({ date, timeSlot, status })
                 });
                 const data = await res.json();
-                if (data.success) updated = true;
+                if (res.ok && data.success) updated = true;
             } catch {}
 
             btn.disabled = false;
@@ -8934,6 +9019,161 @@
             clearAllCertSingleErr();
             renderCertPreview();
             prepareCertPrintRoot();
+        }
+
+        // ─── EMAIL ALERTS & DELIVERY QUEUE ───
+        function emailStatusBadge(st) {
+            const s = String(st || 'pending').toLowerCase();
+            if (s === 'delivered') return '<span class="badge-status badge-confirmed">Delivered</span>';
+            if (s === 'provider_accepted') return '<span class="badge-status badge-completed">Provider Accepted</span>';
+            if (s === 'in_progress') return '<span class="badge-status badge-pending">Sending…</span>';
+            if (s === 'failed') return '<span class="badge-status badge-cancelled">Failed</span>';
+            if (s === 'skipped_preview') return '<span class="badge-status badge-pending">Preview Suppressed</span>';
+            if (s.startsWith('skipped')) return '<span class="badge-status badge-cancelled">Not Configured</span>';
+            return '<span class="badge-status badge-pending">Pending</span>';
+        }
+
+        function formatEmailEventName(ev) {
+            if (ev === 'customer_request_received') return 'Customer Request Receipt';
+            if (ev === 'admin_new_booking') return 'Admin New Booking Alert';
+            if (ev === 'customer_booking_confirmed') return 'Customer Confirmed Email';
+            return esc(ev || 'Email');
+        }
+
+        async function loadEmailAlertsAdmin() {
+            const tbody = document.getElementById('email-jobs-body');
+            const banner = document.getElementById('email-config-banner');
+            if (tbody) tbody.innerHTML = '<tr><td colspan="8" class="empty-state"><div class="loading-spinner"></div></td></tr>';
+            try {
+                const res = await fetch(API_URL + '/admin/notifications', { headers: headers() });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    if (banner) banner.innerHTML = `<div style="color:var(--danger);font-size:13px;">${esc(data.error || 'Could not load email notifications.')}</div>`;
+                    return;
+                }
+                const cfg = data.config || {};
+                const sum = data.summary || {};
+                const jobs = Array.isArray(data.jobs) ? data.jobs : [];
+
+                const setEl = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = String(val ?? 0); };
+                setEl('email-stat-pending', sum.pending || 0);
+                setEl('email-stat-accepted', sum.provider_accepted || 0);
+                setEl('email-stat-delivered', sum.delivered || 0);
+                setEl('email-stat-failed', (sum.failed || 0) + (sum.skipped || 0));
+
+                const badge = document.getElementById('email-failed-badge');
+                if (badge) {
+                    const failCnt = (sum.failed || 0) + (sum.skipped || 0);
+                    badge.textContent = String(failCnt);
+                    badge.style.display = failCnt > 0 ? 'inline-flex' : 'none';
+                }
+
+                if (banner) {
+                    const statusLabel = cfg.readyToSend
+                        ? '<span class="badge-status badge-confirmed">Provider Configured</span>'
+                        : '<span class="badge-status badge-cancelled">Email Credentials Missing</span>';
+                    const previewNote = cfg.isVercelPreview
+                        ? '<span class="badge-status badge-pending" style="margin-left:8px;">Preview Safety Mode Active</span>'
+                        : '';
+                    const senderNote = cfg.isRestrictedTestSender
+                        ? '<div style="margin-top:8px;color:var(--warning);font-size:12px;">Warning: Sender uses resend.dev test address. Configure a verified domain in EMAIL_FROM before customer sends.</div>'
+                        : '';
+                    banner.innerHTML = `
+                        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+                            <div>
+                                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                                    <strong style="font-size:14px;">Resend Transactional Email Status:</strong> ${statusLabel}${previewNote}
+                                </div>
+                                <div style="font-size:12px;color:var(--text-muted);margin-top:6px;">
+                                    Provider: <strong>${esc(cfg.provider || 'resend')}</strong> &bull;
+                                    From: <code>${esc(cfg.from || '')}</code> &bull;
+                                    Reply-To: <code>${esc(cfg.replyTo || '')}</code> &bull;
+                                    Admin Alert: <code>${esc(cfg.adminRecipient || '')}</code> &bull;
+                                    Webhook Verification: <strong>${cfg.webhookSecretConfigured ? 'Enabled' : 'Not configured (acceptance tracked; inbox delivery requires RESEND_WEBHOOK_SECRET)'}</strong>
+                                </div>
+                                ${senderNote}
+                                <div style="font-size:11px;color:var(--text-dim);margin-top:6px;">${esc(data.hostingRetryNote || '')}</div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                if (!jobs.length) {
+                    if (tbody) tbody.innerHTML = '<tr><td colspan="8" class="empty-state"><span class="material-symbols-outlined">mail</span><p>No email jobs recorded yet</p></td></tr>';
+                    return;
+                }
+
+                if (tbody) {
+                    tbody.innerHTML = jobs.map(j => {
+                        const canRetry = j.status !== 'delivered' && j.status !== 'provider_accepted' && j.status !== 'in_progress';
+                        const detail = j.last_error
+                            ? `<span style="color:var(--danger);font-size:11px;">${esc(j.last_error)}</span>`
+                            : (j.provider_message_id ? `<code style="font-size:11px;">${esc(j.provider_message_id)}</code>` : `<span style="font-size:11px;color:var(--text-muted);">${esc(j.last_event_type || '–')}</span>`);
+                        return `
+                            <tr>
+                                <td><span class="ref-code">${esc(j.booking_ref || '–')}</span></td>
+                                <td style="font-weight:600;font-size:12px;">${formatEmailEventName(j.event_type)}</td>
+                                <td style="font-size:12px;">${esc(j.recipient_masked || '–')}</td>
+                                <td>${emailStatusBadge(j.status)}</td>
+                                <td style="font-size:12px;">${Number(j.attempts || 0)} / ${Number(j.max_attempts || 3)}</td>
+                                <td style="max-width:260px;word-break:break-word;">${detail}</td>
+                                <td style="font-size:11px;white-space:nowrap;color:var(--text-muted);">${esc((j.updated_at || j.created_at || '').replace('T', ' ').slice(0, 19))}</td>
+                                <td>
+                                    ${canRetry
+                                        ? `<button class="btn btn-ghost btn-xs" onclick="retryEmailJob('${esc(j.id)}', this)">Retry</button>`
+                                        : '<span style="font-size:11px;color:var(--text-dim);">—</span>'}
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+            } catch (e) {
+                if (banner) banner.innerHTML = '<div style="color:var(--danger);font-size:13px;">Network error loading email delivery queue.</div>';
+            }
+        }
+
+        async function retryEmailJob(jobId, btn) {
+            if (btn) btn.disabled = true;
+            try {
+                const res = await fetch(API_URL + '/admin/notifications/' + encodeURIComponent(jobId) + '/retry', {
+                    method: 'POST',
+                    headers: headers()
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    const r = data.result || {};
+                    if (r.accepted) showToast('Email accepted by Resend', 'success');
+                    else showToast(r.reason || r.error || 'Retry completed (see queue status)', r.failed ? 'error' : 'warning');
+                } else {
+                    showToast(data.error || 'Retry failed', 'error');
+                }
+                loadEmailAlertsAdmin();
+            } catch {
+                showToast('Network error retrying email job', 'error');
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        async function retryAllDueEmailJobs() {
+            const btn = document.getElementById('email-retry-due-btn');
+            if (btn) btn.disabled = true;
+            try {
+                const res = await fetch(API_URL + '/admin/notifications/retry-due', {
+                    method: 'POST',
+                    headers: headers()
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    showToast(`Processed ${data.processed || 0} due email job(s).`, 'success');
+                } else {
+                    showToast(data.error || 'Batch retry failed', 'error');
+                }
+                loadEmailAlertsAdmin();
+            } catch {
+                showToast('Network error retrying due email jobs', 'error');
+            } finally {
+                if (btn) btn.disabled = false;
+            }
         }
 
         // ─── INIT ───

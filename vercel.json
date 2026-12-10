@@ -69,5 +69,11 @@
   ],
   "buildCommand": "npm run build",
   "outputDirectory": "public",
-  "framework": null
+  "framework": null,
+  "crons": [
+    {
+      "path": "/api/cron/notifications",
+      "schedule": "0 2 * * *"
+    }
+  ]
 }

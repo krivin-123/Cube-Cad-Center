@@ -636,25 +636,252 @@ class FirestoreService {
                 });
             }
 
+            const appointmentPayload = {
+                id: bookingRef,
+                bookingRef,
+                booking_ref: bookingRef,
+                user_id: userIdStr,
+                name: input.name,
+                email: input.email || '',
+                phone: input.phoneFormatted || phoneDigits,
+                program: input.program,
+                branch: input.branch,
+                date: cleanDate,
+                timeSlot: cleanSlot,
+                time_slot: cleanSlot,
+                mode: input.mode || 'In-Person',
+                notes: input.notes || '',
+                status: 'Pending',
+                consentTimestamp: input.consentTimestamp
+            };
+
+            const createdJobs = [];
+            if (typeof input.buildNotificationJobs === 'function') {
+                const jobs = input.buildNotificationJobs(appointmentPayload) || [];
+                for (const job of jobs) {
+                    if (!job || !job.id) continue;
+                    tx.set(db.collection('notification_jobs').doc(String(job.id)), job);
+                    createdJobs.push(job);
+                }
+            }
+
             return {
                 idempotentReplay: false,
-                appointment: {
-                    id: bookingRef,
-                    bookingRef,
-                    name: input.name,
-                    email: input.email || '',
-                    phone: input.phoneFormatted || phoneDigits,
-                    program: input.program,
-                    branch: input.branch,
-                    date: cleanDate,
-                    timeSlot: cleanSlot,
-                    mode: input.mode || 'In-Person',
-                    notes: input.notes || '',
-                    status: 'Pending',
-                    consentTimestamp: input.consentTimestamp
-                },
+                appointment: appointmentPayload,
+                createdJobs,
                 remainingSlots: Math.max(0, 3 - nextCount)
             };
+        });
+    }
+
+    async updateBookingAdminTransactional(idOrRef, updates = {}, buildConfirmationJobsFn = null) {
+        if (!this.adminDb) throw new Error('Durable Firestore Admin SDK not initialized');
+        const found = await this.findBookingRefAndData(idOrRef);
+        if (!found) return { notFound: true };
+
+        const db = this.adminDb;
+        return db.runTransaction(async (tx) => {
+            const snap = await tx.get(found.ref);
+            if (!snap.exists) return { notFound: true };
+            const current = { id: snap.id, ...snap.data() };
+            const prevStatus = String(current.status || 'Pending').trim();
+            const nextStatus = updates.status ? String(updates.status).trim() : prevStatus;
+            const prevLower = prevStatus.toLowerCase();
+            const nextLower = nextStatus.toLowerCase();
+
+            const nextDate = updates.date ? String(updates.date).trim() : String(current.date || '').trim();
+            const nextSlot = updates.time_slot
+                ? String(updates.time_slot).trim()
+                : (updates.timeSlot ? String(updates.timeSlot).trim() : String(current.time_slot || current.timeSlot || '').trim());
+
+            const bookingRef = String(current.booking_ref || snap.id);
+            const nowIso = new Date().toISOString();
+            const patch = {
+                updated_at: nowIso
+            };
+            if (updates.status) patch.status = nextStatus;
+            if (updates.date) patch.date = nextDate;
+            if (updates.time_slot || updates.timeSlot) patch.time_slot = nextSlot;
+            if (updates.notes !== undefined) patch.notes = String(updates.notes);
+
+            // Keep slot_locks accurate when cancelling an active booking
+            let lockRef = null;
+            let lockSnap = null;
+            if (prevLower !== 'cancelled' && nextLower === 'cancelled') {
+                const curDate = String(current.date || '').trim();
+                const curSlot = String(current.time_slot || current.timeSlot || '').trim();
+                if (curDate && curSlot) {
+                    lockRef = db.collection('slot_locks').doc(this.makeSlotKey(curDate, curSlot));
+                    lockSnap = await tx.get(lockRef);
+                }
+            }
+
+            const transitionedToConfirmed = prevLower === 'pending' && nextLower === 'confirmed';
+            const transitionedToCancelled = prevLower !== 'cancelled' && nextLower === 'cancelled';
+
+            const savedBooking = {
+                ...current,
+                ...patch,
+                id: bookingRef,
+                bookingRef,
+                booking_ref: bookingRef,
+                date: nextDate,
+                time_slot: nextSlot,
+                timeSlot: nextSlot,
+                status: nextStatus
+            };
+
+            const candidateJobs = (transitionedToConfirmed && typeof buildConfirmationJobsFn === 'function')
+                ? (buildConfirmationJobsFn(savedBooking) || [])
+                : [];
+            const jobSnaps = [];
+            for (const job of candidateJobs) {
+                if (!job || !job.id) continue;
+                const jRef = db.collection('notification_jobs').doc(String(job.id));
+                const jSnap = await tx.get(jRef);
+                jobSnaps.push({ jRef, jSnap, job });
+            }
+
+            tx.update(found.ref, patch);
+
+            if (lockRef && lockSnap && lockSnap.exists) {
+                const curCount = Number(lockSnap.data()?.active_count || 0);
+                tx.set(lockRef, { active_count: Math.max(0, curCount - 1), updated_at: nowIso }, { merge: true });
+            }
+
+            const createdJobs = [];
+            for (const { jRef, jSnap, job } of jobSnaps) {
+                if (!jSnap.exists) {
+                    tx.set(jRef, job);
+                    createdJobs.push(job);
+                }
+            }
+
+            return {
+                found: true,
+                previousStatus: prevStatus,
+                transitionedToConfirmed,
+                transitionedToCancelled,
+                booking: savedBooking,
+                createdJobs
+            };
+        });
+    }
+
+    async getNotificationJob(jobId) {
+        if (!this.adminDb) return null;
+        const snap = await this.adminDb.collection('notification_jobs').doc(String(jobId)).get();
+        return snap.exists ? { id: snap.id, ...snap.data() } : null;
+    }
+
+    async createNotificationJobIfAbsent(job) {
+        if (!this.adminDb || !job || !job.id) return { created: false, job };
+        const ref = this.adminDb.collection('notification_jobs').doc(String(job.id));
+        return this.adminDb.runTransaction(async (tx) => {
+            const snap = await tx.get(ref);
+            if (snap.exists) {
+                return { created: false, job: { id: snap.id, ...snap.data() } };
+            }
+            tx.set(ref, job);
+            return { created: true, job };
+        });
+    }
+
+    async claimNotificationJob(jobId, opts = {}) {
+        if (!this.adminDb || !jobId) return { claimed: false, reason: 'unavailable' };
+        const ref = this.adminDb.collection('notification_jobs').doc(String(jobId));
+        return this.adminDb.runTransaction(async (tx) => {
+            const snap = await tx.get(ref);
+            if (!snap.exists) return { claimed: false, reason: 'not_found' };
+            const job = { id: snap.id, ...snap.data() };
+            const status = String(job.status || 'pending');
+            if (status === 'delivered' || (status === 'provider_accepted' && !opts.allowResendAccepted)) {
+                return { claimed: false, reason: 'already_sent', job };
+            }
+            const nowMs = Date.now();
+            if (status === 'in_progress' && job.lease_until && Date.parse(job.lease_until) > nowMs) {
+                return { claimed: false, reason: 'in_progress', job };
+            }
+            const attempts = Number(job.attempts || 0);
+            const maxAttempts = Number(job.max_attempts || 3);
+            if (!opts.force && attempts >= maxAttempts) {
+                return { claimed: false, reason: 'max_attempts_reached', job };
+            }
+            const leaseUntil = new Date(nowMs + 30000).toISOString();
+            const nowIso = new Date(nowMs).toISOString();
+            const nextAttempts = attempts + 1;
+            const patch = {
+                status: 'in_progress',
+                attempts: nextAttempts,
+                lease_until: leaseUntil,
+                last_attempt_at: nowIso,
+                updated_at: nowIso
+            };
+            if (opts.force && nextAttempts > maxAttempts) {
+                patch.max_attempts = nextAttempts;
+            }
+            tx.update(ref, patch);
+            return { claimed: true, job: { ...job, ...patch } };
+        });
+    }
+
+    async updateNotificationJob(jobId, patch) {
+        if (!this.adminDb || !jobId) return null;
+        const ref = this.adminDb.collection('notification_jobs').doc(String(jobId));
+        const next = { ...patch, lease_until: '', updated_at: new Date().toISOString() };
+        await ref.set(next, { merge: true });
+        return { id: String(jobId), ...next };
+    }
+
+    async listNotificationJobs(limit = 60) {
+        if (!this.adminDb) return [];
+        const snap = await this.adminDb.collection('notification_jobs').get();
+        const docs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        docs.sort((a, b) => String(b.updated_at || b.created_at || '').localeCompare(String(a.updated_at || a.created_at || '')));
+        return docs.slice(0, limit);
+    }
+
+    async listDueNotificationJobs(limit = 10) {
+        if (!this.adminDb) return [];
+        const snap = await this.adminDb.collection('notification_jobs').where('retryable', '==', true).limit(40).get();
+        const nowMs = Date.now();
+        const due = snap.docs
+            .map(d => ({ id: d.id, ...d.data() }))
+            .filter(j => {
+                const st = String(j.status || '');
+                if (st !== 'pending' && st !== 'failed') return false;
+                if (Number(j.attempts || 0) >= Number(j.max_attempts || 3)) return false;
+                if (j.next_retry_at && Date.parse(j.next_retry_at) > nowMs) return false;
+                return true;
+            });
+        due.sort((a, b) => String(a.created_at || '').localeCompare(String(b.created_at || '')));
+        return due.slice(0, limit);
+    }
+
+    async findNotificationJobByProviderId(providerMessageId) {
+        if (!this.adminDb || !providerMessageId) return null;
+        const snap = await this.adminDb.collection('notification_jobs')
+            .where('provider_message_id', '==', String(providerMessageId))
+            .limit(1)
+            .get();
+        if (snap.empty) return null;
+        const d = snap.docs[0];
+        return { id: d.id, ...d.data() };
+    }
+
+    async recordWebhookEventOnce(svixId, meta = {}) {
+        if (!this.adminDb || !svixId) return { duplicate: false };
+        const ref = this.adminDb.collection('webhook_events').doc(String(svixId));
+        return this.adminDb.runTransaction(async (tx) => {
+            const snap = await tx.get(ref);
+            if (snap.exists) return { duplicate: true };
+            tx.set(ref, {
+                svix_id: String(svixId),
+                event_type: String(meta.event_type || ''),
+                email_id: String(meta.email_id || ''),
+                received_at: new Date().toISOString()
+            });
+            return { duplicate: false };
         });
     }
 

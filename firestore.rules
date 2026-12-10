@@ -82,6 +82,12 @@ service cloud.firestore {
     match /booking_idempotency/{keyId} {
       allow read, write: if false;
     }
+    match /notification_jobs/{jobId} {
+      allow read, write: if false;
+    }
+    match /webhook_events/{eventId} {
+      allow read, write: if false;
+    }
     match /services/{serviceId} {
       allow read, write: if isAdmin();
     }
